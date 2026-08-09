@@ -5,6 +5,9 @@ export type LeadStatus = 'idle' | 'sending' | 'success' | 'error'
 /** Варианты возраста в форме собираются из тех же данных, что и блок «Программы». */
 export const ageOptions = programs.map((p) => ({ value: p.id, label: `${p.age} · ${p.name}` }))
 
+/** Буквы (в т.ч. кириллица), пробелы, дефис и апостроф — без цифр и прочих символов. */
+const NAME_PATTERN = /^\p{L}[\p{L}\s'-]{1,59}$/u
+
 /** Форматирует ввод в вид +7 (999) 123-45-67, откуда бы пользователь ни начал набирать. */
 export function formatRuPhone(input: string): string {
   let digits = input.replace(/\D/g, '')
@@ -50,16 +53,33 @@ export function useLeadForm(source: string) {
   const touched = ref(false)
 
   function validate(): boolean {
-    errors.name = form.name.trim().length < 2 ? 'Укажите имя ребёнка' : ''
+    const name = form.name.trim()
+    if (!name) errors.name = 'Укажите имя ребёнка'
+    else if (name.length < 2) errors.name = 'Имя слишком короткое'
+    else if (name.length > 60) errors.name = 'Имя слишком длинное'
+    else if (!NAME_PATTERN.test(name)) errors.name = 'Имя может содержать только буквы'
+    else errors.name = ''
+
     errors.age = form.age ? '' : 'Выберите возраст'
     errors.phone = form.phone.replace(/\D/g, '').length === 11 ? '' : 'Введите номер полностью'
     errors.consent = form.consent ? '' : 'Нужно согласие на обработку данных'
     return !errors.name && !errors.age && !errors.phone && !errors.consent
   }
 
+  /** Пока поле не тронуто отправкой — ошибку не показываем, только фиксируем значение. */
+  function onNameInput(event: Event) {
+    form.name = (event.target as HTMLInputElement).value
+    if (touched.value) validate()
+  }
+
   function onPhoneInput(event: Event) {
     const target = event.target as HTMLInputElement
     form.phone = formatRuPhone(target.value)
+    if (touched.value) validate()
+  }
+
+  /** Общий обработчик для select и чекбокса: значение уже обновил v-model, осталось перевалидировать. */
+  function onFieldChange() {
     if (touched.value) validate()
   }
 
@@ -100,5 +120,17 @@ export function useLeadForm(source: string) {
     status.value = 'idle'
   }
 
-  return { form, errors, status, serverError, touched, submit, validate, onPhoneInput, reset }
+  return {
+    form,
+    errors,
+    status,
+    serverError,
+    touched,
+    submit,
+    validate,
+    onNameInput,
+    onPhoneInput,
+    onFieldChange,
+    reset,
+  }
 }

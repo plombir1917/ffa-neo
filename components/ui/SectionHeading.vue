@@ -1,11 +1,10 @@
 <script setup lang="ts">
-/** Единая шапка секции: надзаголовок, заголовок и подзаголовок в общем ритме. */
+/** Шапка секции. Надзаголовок и подзаголовок необязательны — не в каждой секции они нужны. */
 withDefaults(
   defineProps<{
     eyebrow?: string
     title: string
     subtitle?: string
-    /** id для aria-labelledby родительской секции */
     titleId?: string
     align?: 'left' | 'center'
   }>(),
@@ -16,20 +15,17 @@ withDefaults(
 <template>
   <div
     v-reveal
-    class="flex flex-col gap-4"
+    class="flex flex-col"
     :class="align === 'center' ? 'items-center text-center' : 'items-start'"
   >
-    <span v-if="eyebrow" class="eyebrow">
-      <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-      {{ eyebrow }}
-    </span>
+    <span v-if="eyebrow" class="eyebrow mb-5">{{ eyebrow }}</span>
 
-    <h2 :id="titleId" class="section-title">
+    <h2 :id="titleId" class="section-title max-w-[16ch]">
       <slot name="title">{{ title }}</slot>
     </h2>
 
-    <p v-if="subtitle || $slots.subtitle" class="section-sub" :class="align === 'center' && 'mx-auto'">
-      <slot name="subtitle">{{ subtitle }}</slot>
+    <p v-if="subtitle" class="section-sub mt-5" :class="align === 'center' && 'mx-auto'">
+      {{ subtitle }}
     </p>
   </div>
 </template>

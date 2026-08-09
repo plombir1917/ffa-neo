@@ -5,7 +5,7 @@ const activeIndex = ref(1)
 const current = computed(() => programs[activeIndex.value]!)
 const tabRefs = ref<HTMLButtonElement[]>([])
 
-/** Стрелками ходим по вкладкам — как ожидает клавиатурная навигация по табам */
+/** Стрелками ходим по вкладкам, как ожидает клавиатурная навигация по табам */
 function onKeydown(event: KeyboardEvent) {
   const last = programs.length - 1
   let next = activeIndex.value
@@ -23,17 +23,17 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <section id="programs" class="bg-paper-2 py-24 md:py-32" aria-labelledby="programs-title">
+  <section id="programs" class="py-20 md:py-28" aria-labelledby="programs-title">
     <div class="container-neo">
       <SectionHeading
         title-id="programs-title"
         eyebrow="Программы"
-        title="Три возраста — три разных футбола"
-        subtitle="Занятие для трёхлетки и для десятилетнего устроено по-разному. Группа подбирается по возрасту и уровню, поэтому ребёнку не скучно и не страшно."
+        title="Три возраста, три разных футбола"
+        subtitle="Занятие для трёхлетки и для десятилетнего устроено по-разному. Группу подбираем по возрасту и по тому, что ребёнок уже умеет."
       />
 
       <div
-        class="mt-10 flex gap-2 overflow-x-auto pb-1 hide-scrollbar"
+        class="mt-12 flex flex-wrap gap-x-8 gap-y-2 border-b-2 border-ink/10"
         role="tablist"
         aria-label="Возрастные группы"
         @keydown="onKeydown"
@@ -41,26 +41,19 @@ function onKeydown(event: KeyboardEvent) {
         <button
           v-for="(program, i) in programs"
           :key="program.id"
+          :id="`tab-${program.id}`"
           :ref="(el) => { if (el) tabRefs[i] = el as HTMLButtonElement }"
           type="button"
           role="tab"
-          :id="`tab-${program.id}`"
           :aria-selected="activeIndex === i"
           :aria-controls="`panel-${program.id}`"
           :tabindex="activeIndex === i ? 0 : -1"
-          class="flex shrink-0 items-center gap-3 rounded-full border px-5 py-3 transition-all duration-300 ease-[var(--ease-quint)]"
-          :class="
-            activeIndex === i
-              ? 'border-neo-600 bg-neo-600 text-white shadow-[0_14px_30px_-14px_rgba(76,16,162,0.8)]'
-              : 'border-ink/10 bg-white text-ink hover:border-neo-400'
-          "
+          class="-mb-0.5 border-b-2 pb-4 text-left transition-colors"
+          :class="activeIndex === i ? 'border-neo-600 text-ink' : 'border-transparent text-ink-muted hover:text-ink'"
           @click="activeIndex = i"
         >
-          <span class="font-display text-sm font-bold">{{ program.name }}</span>
-          <span
-            class="rounded-full px-2.5 py-1 text-xs font-semibold"
-            :class="activeIndex === i ? 'bg-white/20' : 'bg-ink/5 text-ink-soft'"
-          >{{ program.age }}</span>
+          <span class="block text-2xl font-extrabold">{{ program.name }}</span>
+          <span class="mt-1 block text-sm">{{ program.age }}</span>
         </button>
       </div>
 
@@ -68,44 +61,39 @@ function onKeydown(event: KeyboardEvent) {
         :id="`panel-${current.id}`"
         role="tabpanel"
         :aria-labelledby="`tab-${current.id}`"
-        class="mt-6 grid gap-8 rounded-[2rem] bg-white p-6 md:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:p-10"
+        class="mt-10 grid items-start gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14"
       >
-        <PhotoSlot :key="current.id" ratio="4/5" :hint="current.photoHint" sizes="90vw lg:30vw" />
+        <PhotoSlot :key="current.id" :photo="current.photo" ratio="4/5" :hint="current.photoHint" sizes="xs:92vw lg:30vw hd:30vw" />
 
         <div>
-          <span class="eyebrow">{{ current.age }} · {{ current.name }}</span>
-          <p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-ink-soft md:text-xl">
-            {{ current.lead }}
-          </p>
+          <p class="max-w-[54ch] text-xl leading-snug">{{ current.lead }}</p>
 
-          <ul class="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            <li v-for="item in current.focus" :key="item.title" class="border-t border-ink/8 pt-4">
-              <span class="block font-display text-base font-bold">{{ item.title }}</span>
-              <span class="mt-1.5 block text-sm leading-relaxed text-ink-soft">{{ item.text }}</span>
+          <ul class="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-3">
+            <li v-for="item in current.focus" :key="item.title" class="border-t-2 border-neo-600 pt-4">
+              <h3 class="text-lg">{{ item.title }}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{{ item.text }}</p>
             </li>
           </ul>
 
           <!-- Появится автоматически, когда в data/programs.ts заполнят stats -->
-          <dl v-if="current.stats.length" class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div v-for="stat in current.stats" :key="stat.label" class="rounded-2xl bg-paper-2 p-4">
-              <dt class="text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted">
+          <dl v-if="current.stats.length" class="mt-10 grid grid-cols-2 gap-px bg-ink/15 sm:grid-cols-4">
+            <div v-for="stat in current.stats" :key="stat.label" class="bg-paper p-4">
+              <dt class="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">
                 {{ stat.label }}
               </dt>
-              <dd class="mt-1.5 font-display text-lg font-bold">{{ stat.value }}</dd>
+              <dd class="mt-1 text-xl font-bold">{{ stat.value }}</dd>
             </div>
           </dl>
 
           <div
             v-else
-            class="mt-8 flex flex-col gap-4 rounded-2xl bg-neo-50 p-5 sm:flex-row sm:items-center sm:justify-between"
+            class="mt-10 flex flex-col gap-4 border-l-2 border-neo-600 bg-paper-2 p-5 sm:flex-row sm:items-center sm:justify-between"
           >
-            <p class="max-w-[38ch] text-sm text-ink-soft">
-              Расписание и стоимость зависят от группы и площадки — подскажем по телефону
-              и подберём удобное время.
+            <p class="max-w-[42ch] text-[0.9375rem] text-ink-soft">
+              Расписание и стоимость зависят от группы и площадки. Позвоните, подскажем свободные
+              места и удобное время.
             </p>
-            <BaseButton href="#zapis" variant="primary" class="shrink-0" arrow>
-              Узнать расписание
-            </BaseButton>
+            <BaseButton href="#zapis" variant="primary" class="shrink-0">Узнать расписание</BaseButton>
           </div>
         </div>
       </div>

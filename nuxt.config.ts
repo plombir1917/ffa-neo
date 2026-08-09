@@ -6,6 +6,16 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/fonts', '@nuxt/image', '@vueuse/nuxt'],
 
+  devServer: { port: 3002 },
+
+  image: {
+    quality: 86,
+    // без этого srcset содержит только однократные ширины и на ретине картинка мылит
+    densities: [1, 2],
+    // экраны шире 1536 тоже должны получать свой размер, иначе плитка галереи растягивается
+    screens: { xs: 320, sm: 640, md: 768, lg: 1024, xl: 1280, xxl: 1536, hd: 1920 },
+  },
+
   // Имена компонентов без префикса папки: <BaseButton>, а не <UiBaseButton>.
   components: [{ path: '~/components', pathPrefix: false }],
 
@@ -18,9 +28,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },
+      // иконки собраны из настоящего знака академии (public/images/logo-mark.png)
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'apple-touch-icon', href: '/images/logo.jpg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon-64.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
       ],
       meta: [
         { name: 'theme-color', content: '#1A0B2E' },
@@ -34,9 +46,8 @@ export default defineNuxtConfig({
   fonts: {
     defaults: { subsets: ['cyrillic', 'latin'] },
     families: [
-      // грузим только те начертания, которые реально встречаются в вёрстке
-      { name: 'Unbounded', provider: 'google', weights: [600, 700], global: true },
-      { name: 'Manrope', provider: 'google', weights: [400, 600, 700], global: true },
+      // одна гарнитура на весь сайт: заголовки 800, текст 400–600
+      { name: 'Manrope', provider: 'google', weights: [400, 500, 600, 700, 800], global: true },
     ],
   },
 
@@ -45,8 +56,15 @@ export default defineNuxtConfig({
     preset: 'node-server',
   },
 
+  // Кеширование главной включаем только в проде: в dev оно отдавало бы старый HTML
+  // из .nuxt/cache и выглядело бы как «слетевшие стили».
+  $production: {
+    routeRules: {
+      '/': { swr: 3600 },
+    },
+  },
+
   routeRules: {
-    '/': { swr: 3600 },
     '/privacy': { prerender: true },
   },
 

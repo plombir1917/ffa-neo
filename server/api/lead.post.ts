@@ -2,6 +2,9 @@ import { sendLeadToTelegram } from '../utils/telegram'
 
 const AGE_GROUPS = ['start', 'development', 'mastery']
 
+/** Буквы (в т.ч. кириллица), пробелы, дефис и апостроф, 2–60 символов — как на клиенте. */
+const NAME_PATTERN = /^\p{L}[\p{L}\s'-]{1,59}$/u
+
 /** Простое ограничение частоты: 5 заявок с одного IP за 10 минут. */
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 5
@@ -49,7 +52,7 @@ export default defineEventHandler(async (event) => {
   const source = String(body?.source ?? 'сайт').slice(0, 60)
   const digits = phone.replace(/\D/g, '')
 
-  if (name.length < 2 || name.length > 60) {
+  if (!NAME_PATTERN.test(name)) {
     throw createError({ statusCode: 400, message: 'Укажите имя ребёнка' })
   }
   if (!AGE_GROUPS.includes(age)) {

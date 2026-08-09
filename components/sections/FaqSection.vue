@@ -10,21 +10,20 @@ function toggle(index: number) {
 </script>
 
 <template>
-  <section id="faq" class="bg-paper-2 py-24 md:py-32" aria-labelledby="faq-title">
-    <div class="container-neo grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+  <section id="faq" class="py-20 md:py-28" aria-labelledby="faq-title">
+    <div class="container-neo grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
       <div class="lg:sticky lg:top-28 lg:self-start">
-        <SectionHeading
-          title-id="faq-title"
-          eyebrow="Вопросы"
-          title="Что спрашивают родители"
-          subtitle="Если нужного вопроса нет — позвоните, ответим честно и без «продажи»."
-        />
-        <BaseButton :href="site.phone.href" variant="outline" class="mt-8">
-          {{ site.phone.display }}
-        </BaseButton>
+        <h2 id="faq-title" v-reveal class="section-title">Частые вопросы</h2>
+        <p class="mt-5 text-[0.9375rem] text-ink-soft">
+          Не нашли свой вопрос? Позвоните, ответим без «приходите, там разберёмся».
+        </p>
+        <a
+          :href="site.phone.href"
+          class="mt-3 inline-block text-2xl font-extrabold transition-colors hover:text-neo-600"
+        >{{ site.phone.display }}</a>
       </div>
 
-      <div v-reveal class="rounded-[1.75rem] bg-white px-6 py-2 md:px-8 [&>div:last-child]:border-b-0">
+      <div v-reveal class="border-t border-ink/15">
         <AppAccordion
           v-for="(item, i) in faq"
           :key="item.q"

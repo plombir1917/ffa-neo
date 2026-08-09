@@ -1,41 +1,27 @@
 <script setup lang="ts">
-/**
- * Галерея жизни академии.
- * TODO: заменить заглушки реальными фото — положить файлы в `public/images/`
- * и проставить `src` у соответствующих элементов ниже.
- */
-// Крупный кадр занимает квадрат 2×2, четыре мелких заполняют такой же квадрат справа —
-// поэтому блок всегда остаётся ровным прямоугольником.
-const shots = [
-  { hint: 'фото: тренировка на манеже', span: 'col-span-2 sm:row-span-2' },
-  { hint: 'фото: эмоции после гола', span: '' },
-  { hint: 'фото: работа с мячом', span: '' },
-  { hint: 'фото: команда перед матчем', span: '' },
-  { hint: 'фото: тренер и ребёнок', span: '' },
-]
+import { gallery } from '~/data/photos'
+
+/** Полоса кадров во всю ширину экрана: квадратные кропы лежат в data/photos.ts */
+const shots = gallery
 </script>
 
 <template>
-  <section class="bg-paper-2 py-24 md:py-32" aria-labelledby="gallery-title">
+  <section class="pb-20 md:pb-28" aria-label="Фотографии академии">
     <div class="container-neo">
-      <SectionHeading
-        title-id="gallery-title"
-        eyebrow="Как это выглядит"
-        title="Будни академии"
-        subtitle="Тренировки, матчи и то, ради чего всё это — азарт на лицах."
-        align="center"
-      />
+      <p v-reveal class="pb-6 text-xs font-bold uppercase tracking-[0.16em] text-ink-muted">
+        Будни академии
+      </p>
+    </div>
 
-      <div v-reveal class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <PhotoSlot
-          v-for="(shot, i) in shots"
-          :key="i"
-          :class="shot.span"
-          ratio="1/1"
-          :hint="shot.hint"
-          sizes="50vw sm:25vw"
-        />
-      </div>
+    <div class="grid grid-cols-2 gap-px bg-paper md:grid-cols-4">
+      <!-- полоса во всю ширину: две плитки на телефоне, четыре начиная с md -->
+      <PhotoSlot
+        v-for="shot in shots"
+        :key="shot.src"
+        :photo="shot"
+        ratio="1/1"
+        sizes="xs:50vw md:25vw hd:25vw"
+      />
     </div>
   </section>
 </template>

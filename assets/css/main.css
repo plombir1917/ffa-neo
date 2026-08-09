@@ -1,0 +1,378 @@
+@import 'tailwindcss';
+
+@source '../../app.vue';
+@source '../../components';
+@source '../../composables';
+@source '../../data';
+@source '../../layouts';
+@source '../../pages';
+
+/* ============================================================
+   ТОКЕНЫ БРЕНДА «НЕО»
+   Палитра снята с логотипа-щита и рекламного баннера академии.
+   ============================================================ */
+@theme {
+  --color-neo-950: #14082a;
+  --color-neo-900: #1e0b3d;
+  --color-neo-800: #2c0f56;
+  --color-neo-700: #3e1259;
+  --color-neo-600: #4c10a2;
+  --color-neo-500: #6422c8;
+  --color-neo-400: #7c3aed;
+  --color-neo-300: #a882ff;
+  --color-neo-200: #c9b3ff;
+  --color-neo-100: #ede6fd;
+  --color-neo-50: #f6f2ff;
+
+  --color-ink: #12101a;
+  --color-ink-soft: #4a4557;
+  --color-ink-muted: #7d7889;
+  --color-paper: #ffffff;
+  --color-paper-2: #f7f5fa;
+
+  --font-display: 'Unbounded', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+
+  --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --shadow-neo: 0 24px 60px -24px rgb(76 16 162 / 0.35);
+  --shadow-neo-lg: 0 40px 90px -30px rgb(30 11 61 / 0.45);
+}
+
+/* ============================================================
+   БАЗА
+   ============================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* компенсация липкой шапки при переходе по якорям */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-neo-500);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-neo-400);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* На тёмном фоне фокус должен оставаться заметным */
+  .on-dark :focus-visible {
+    outline-color: var(--color-neo-200);
+  }
+}
+
+/* ============================================================
+   КОМПОНЕНТЫ
+   ============================================================ */
+@layer components {
+  .container-neo {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-neo {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* --- Кнопки --- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    padding: 0.9375rem 1.75rem;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 0.25s var(--ease-quint),
+      background-color 0.25s var(--ease-quint),
+      color 0.25s var(--ease-quint),
+      border-color 0.25s var(--ease-quint),
+      box-shadow 0.25s var(--ease-quint);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    background: var(--color-neo-600);
+    color: #fff;
+    box-shadow: 0 14px 34px -14px rgb(76 16 162 / 0.75);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-neo-500);
+    box-shadow: 0 18px 44px -14px rgb(100 34 200 / 0.85);
+  }
+
+  .btn-light {
+    background: #fff;
+    color: var(--color-neo-600);
+  }
+
+  .btn-light:hover:not(:disabled) {
+    background: var(--color-neo-100);
+  }
+
+  .btn-ghost {
+    border: 1.5px solid rgb(255 255 255 / 0.28);
+    color: #fff;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.6);
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .btn-outline {
+    border: 1.5px solid rgb(18 16 26 / 0.14);
+    color: var(--color-ink);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-neo-500);
+    color: var(--color-neo-600);
+  }
+
+  .btn-lg {
+    padding: 1.125rem 2.25rem;
+    font-size: 1rem;
+  }
+
+  /* --- Заголовки секций --- */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-neo-600);
+  }
+
+  .on-dark .eyebrow {
+    color: var(--color-neo-200);
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem);
+  }
+
+  .section-sub {
+    max-width: 46ch;
+    color: var(--color-ink-soft);
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  }
+
+  .on-dark .section-sub {
+    color: rgb(255 255 255 / 0.66);
+  }
+
+  /* --- Карточки --- */
+  .card {
+    border-radius: 1.5rem;
+    background: #fff;
+    border: 1px solid rgb(18 16 26 / 0.07);
+    transition:
+      transform 0.4s var(--ease-quint),
+      box-shadow 0.4s var(--ease-quint),
+      border-color 0.4s var(--ease-quint);
+  }
+
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: rgb(100 34 200 / 0.25);
+    box-shadow: var(--shadow-neo);
+  }
+
+  .card-dark {
+    border-radius: 1.5rem;
+    background: rgb(255 255 255 / 0.05);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(12px);
+  }
+
+  /* --- Тёмные секции --- */
+  .on-dark {
+    color: #fff;
+  }
+
+  .surface-dark {
+    background:
+      radial-gradient(120% 80% at 15% 0%, rgb(100 34 200 / 0.45) 0%, transparent 55%),
+      radial-gradient(90% 70% at 100% 100%, rgb(124 58 237 / 0.28) 0%, transparent 60%),
+      var(--color-neo-950);
+  }
+
+  /* --- Поля формы --- */
+  .field-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 0.4375rem;
+    color: var(--color-ink-soft);
+  }
+
+  .field-input {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1.5px solid rgb(18 16 26 / 0.12);
+    background: #fff;
+    padding: 0.875rem 1rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--color-ink);
+    transition:
+      border-color 0.2s var(--ease-quint),
+      box-shadow 0.2s var(--ease-quint);
+  }
+
+  .field-input::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-neo-500);
+    box-shadow: 0 0 0 4px rgb(100 34 200 / 0.12);
+  }
+
+  .field-input[aria-invalid='true'] {
+    border-color: #dc2626;
+  }
+
+  .field-input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 4px rgb(220 38 38 / 0.12);
+  }
+
+  .field-error {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: #dc2626;
+  }
+}
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+@layer utilities {
+  /* Появление при скролле — включается директивой v-reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.7s var(--ease-quint),
+      transform 0.7s var(--ease-quint);
+    transition-delay: var(--delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .reveal-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-neo-200), #fff 55%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Ровно обрезает длинный текст до N строк */
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Бегущая строка: контент дублируется, поэтому сдвиг на половину даёт бесшовный цикл */
+  .animate-marquee {
+    animation: neo-marquee 38s linear infinite;
+  }
+}
+
+@keyframes neo-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================================================
+   ДОСТУПНОСТЬ: уважаем системную настройку «меньше движения»
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

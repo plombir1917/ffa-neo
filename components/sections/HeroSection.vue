@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { photos } from '~/data/photos';
 import { site } from '~/data/site';
 
 const facts = [
@@ -10,15 +9,36 @@ const facts = [
 </script>
 
 <template>
-  <section id="top" class="on-dark relative overflow-hidden bg-neo-950">
-    <PitchPattern class="text-white" :opacity="0.08" />
-
+  <section
+    id="top"
+    class="on-dark relative flex min-h-dvh items-center overflow-hidden bg-neo-950"
+  >
+    <!--
+      Фото уже сделано под текст слева: тёмная зона на левом крае встроена в саму
+      картинку. object-position держит мальчика с мячом в кадре и на узких экранах,
+      где cover обрезает лишнее по ширине; свой градиент поверх — подстраховка
+      на случай такой обрезки, чтобы текст оставался читаемым в любом случае.
+    -->
+    <NuxtImg
+      src="/images/hero-bg.jpg"
+      alt="Фон"
+      sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw hd:100vw"
+      format="webp"
+      quality="100"
+      preload
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover object-[70%_center]"
+      aria-hidden="true"
+    />
     <div
-      class="container-neo relative grid gap-12 pb-16 pt-28 md:pt-36 lg:grid-cols-[1fr_0.8fr] lg:items-center lg:gap-14 lg:pb-24"
-    >
-      <div>
+      class="pointer-events-none absolute inset-0 bg-gradient-to-r from-neo-950 via-neo-950/70 to-transparent"
+      aria-hidden="true"
+    />
+
+    <div class="container-neo relative py-28 md:py-32">
+      <div class="max-w-xl">
         <span class="eyebrow text-neo-200"
-          >{{ site.city }}. Академия будущего</span
+          >{{ site.city }}. Футбольная академия</span
         >
 
         <h1
@@ -59,15 +79,6 @@ const facts = [
             {{ fact }}
           </li>
         </ul>
-      </div>
-
-      <div v-reveal="120">
-        <PhotoSlot
-          :photo="photos.heroBall"
-          ratio="3/4"
-          sizes="xs:92vw lg:38vw hd:38vw"
-          priority
-        />
       </div>
     </div>
   </section>

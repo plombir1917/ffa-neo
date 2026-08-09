@@ -282,6 +282,20 @@
   .animate-marquee {
     animation: neo-marquee 42s linear infinite;
   }
+
+  /* Полоса загрузки на заставке: длительность приходит инлайн-стилем из компонента */
+  .loader-bar {
+    animation-name: neo-loader-fill;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  /* Искра-блик бежит вдоль полосы синхронно с заливкой — тот же таймер, тот же 0–100% путь */
+  .loader-spark {
+    animation-name: neo-loader-spark;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
 }
 
 @keyframes neo-marquee {
@@ -290,6 +304,32 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes neo-loader-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes neo-loader-spark {
+  from {
+    left: 0%;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
   }
 }
 

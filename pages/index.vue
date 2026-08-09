@@ -65,9 +65,9 @@ useHead({
   <ProgramsSection />
   <JourneySection />
   <CoachesSection />
-  <GallerySection />
-  <CtaSection />
+  <!-- <GallerySection /> -->
   <LocationsSection />
   <FaqSection />
+  <CtaSection />
   <MarqueeStrip />
 </template>

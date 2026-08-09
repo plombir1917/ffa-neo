@@ -10,10 +10,6 @@
 export type Photo = { src: string; alt: string };
 
 export const photos = {
-  heroBall: {
-    src: '/images/ball-juggling.png',
-    alt: 'Воспитанник академии набивает мяч на поле стадиона',
-  },
   coachTactics: {
     src: '/images/coach-tactics.png',
     alt: 'Тренер разбирает игровую ситуацию по тактической доске с группой детей в манеже',

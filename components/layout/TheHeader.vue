@@ -55,9 +55,9 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
     <div
       class="container-neo flex h-[4.5rem] items-center justify-between gap-6 md:h-[4.75rem]"
     >
-      <NuxtLink to="/" aria-label="На главную" @click="close">
+      <a :href="link('#top')" aria-label="На главную" @click="close">
         <LogoMark />
-      </NuxtLink>
+      </a>
 
       <nav
         class="hidden items-center gap-7 lg:flex"

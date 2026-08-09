@@ -1,4 +1,4 @@
-import tailwindcss from '@tailwindcss/vite'
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
@@ -13,7 +13,15 @@ export default defineNuxtConfig({
     // без этого srcset содержит только однократные ширины и на ретине картинка мылит
     densities: [1, 2],
     // экраны шире 1536 тоже должны получать свой размер, иначе плитка галереи растягивается
-    screens: { xs: 320, sm: 640, md: 768, lg: 1024, xl: 1280, xxl: 1536, hd: 1920 },
+    screens: {
+      xs: 320,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280,
+      xxl: 1536,
+      hd: 1920,
+    },
   },
 
   // Имена компонентов без префикса папки: <BaseButton>, а не <UiBaseButton>.
@@ -30,9 +38,23 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'ru' },
       // иконки собраны из настоящего знака академии (public/images/logo-mark.png)
       link: [
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon-64.png' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '32x32',
+          href: '/favicon-32.png',
+        },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '64x64',
+          href: '/favicon-64.png',
+        },
+        {
+          rel: 'apple-touch-icon',
+          sizes: '180x180',
+          href: '/apple-touch-icon.png',
+        },
       ],
       meta: [
         { name: 'theme-color', content: '#1A0B2E' },
@@ -47,13 +69,13 @@ export default defineNuxtConfig({
     defaults: { subsets: ['cyrillic', 'latin'] },
     families: [
       // одна гарнитура на весь сайт: заголовки 800, текст 400–600
-      { name: 'Manrope', provider: 'google', weights: [400, 500, 600, 700, 800], global: true },
+      {
+        name: 'Manrope',
+        provider: 'google',
+        weights: [400, 500, 600, 700, 800],
+        global: true,
+      },
     ],
-  },
-
-  // Заявки уходят через /api/lead, поэтому нужен рантайм-сервер, а не чистая статика.
-  nitro: {
-    preset: 'node-server',
   },
 
   // Кеширование главной включаем только в проде: в dev оно отдавало бы старый HTML
@@ -75,4 +97,4 @@ export default defineNuxtConfig({
       siteUrl: 'https://ffa-neo.ru', // TODO: заменить на реальный домен
     },
   },
-})
+});

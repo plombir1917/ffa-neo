@@ -2,5 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-# TODO: заменить домен на реальный после публикации
 Sitemap: https://ffa-neo.ru/sitemap.xml

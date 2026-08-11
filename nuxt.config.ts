@@ -94,7 +94,7 @@ export default defineNuxtConfig({
     telegramBotToken: '',
     telegramChatId: '',
     public: {
-      siteUrl: 'https://ffa-neo.ru', // TODO: заменить на реальный домен
+      siteUrl: 'https://ffa-neo.ru',
     },
   },
 });

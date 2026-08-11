@@ -19,14 +19,37 @@ const { form, errors, status, serverError, touched, submit, validate, onNameInpu
 
 const uid = useId()
 const fieldId = (name: string) => `${uid}-${name}`
+
+/**
+ * Успешная отправка заменяет форму на короткое сообщение — карточка резко теряет
+ * в высоте (поля, чекбокс, кнопка исчезают разом). На мобильном это особенно заметно:
+ * пока открыта клавиатура, страница проскроллена под неё, и после отправки карточка
+ * не просто съезжает, а обычно вовсе уходит за пределы экрана — ниже видимой области
+ * или выше неё, ловить её приходится вручную. min-h на блоке успеха уменьшает сам
+ * перепад высоты, а scrollIntoView возвращает карточку в кадр уже после того, как
+ * DOM и клавиатура устаканились.
+ */
+const cardRef = ref<HTMLElement | null>(null)
+watch(status, (value) => {
+  if (value !== 'success') return
+  nextTick(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    cardRef.value?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+  })
+})
 </script>
 
 <template>
-  <div class="bg-white p-6 text-ink md:p-8">
+  <div ref="cardRef" class="bg-white p-6 text-ink md:p-8">
     <!-- Успешная отправка -->
-    <div v-if="status === 'success'" class="py-8">
-      <p class="text-2xl font-extrabold">Заявка принята</p>
-      <p class="mt-3 text-[0.9375rem] text-ink-soft">
+    <div v-if="status === 'success'" class="flex min-h-[26rem] flex-col items-center justify-center text-center">
+      <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-neo-600 text-white">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <p class="mt-5 text-2xl font-extrabold">Заявка принята</p>
+      <p class="mt-3 max-w-xs text-[0.9375rem] text-ink-soft">
         Позвоним на {{ form.phone }} и согласуем время пробной тренировки.
       </p>
     </div>

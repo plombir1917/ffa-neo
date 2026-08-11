@@ -122,8 +122,8 @@ export default defineNuxtConfig({
       // Коды подтверждения прав из Яндекс.Вебмастера и Google Search Console.
       // Пустая строка = мета-тег не выводится, поэтому править код не нужно —
       // достаточно задать переменную окружения (см. README, «Поисковые системы»).
-      yandexVerification: 'e303c91744faeae1',
-      googleVerification: 'I90dKaEfpGASsnhSY4C6mA0FJLi8JxfhAYduuZSU29g',
+      yandexVerification: '',
+      googleVerification: '',
       /** Номер счётчика Яндекс.Метрики. Пусто — счётчик не подключается вовсе. */
       metrikaId: '',
     },

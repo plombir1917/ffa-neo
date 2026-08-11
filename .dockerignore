@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.data
+dist
+.git
+.github
+.env
+*.log
+.DS_Store
+.vscode
+# оригиналы фотографий и брендбук в сборку не идут (12 МБ контекста)
+docs
+README.md

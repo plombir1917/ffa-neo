@@ -1,0 +1,65 @@
+name: Deploy
+
+# Раннер hub-kz-37 стоит на самом прод-сервере, поэтому деплой — это локальная
+# пересборка образа и перезапуск compose, без SSH.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Два деплоя одновременно на одном сервере не нужны; текущий не прерываем,
+# чтобы не оставить контейнер в полусобранном состоянии.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Прод
+    runs-on: [self-hosted, hub-kz-37]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверить docker compose
+        run: docker compose version
+
+      # Секреты кладём в .env через переменные окружения, а не подстановкой в текст
+      # скрипта: значение с кавычкой или переносом строки не сломает шаг.
+      - name: Собрать .env для compose
+        env:
+          NUXT_TELEGRAM_BOT_TOKEN: ${{ secrets.NUXT_TELEGRAM_BOT_TOKEN }}
+          NUXT_TELEGRAM_CHAT_ID: ${{ secrets.NUXT_TELEGRAM_CHAT_ID }}
+          NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL }}
+          APP_PORT: ${{ vars.APP_PORT }}
+        run: |
+          umask 077
+          {
+            printf 'NUXT_TELEGRAM_BOT_TOKEN=%s\n' "$NUXT_TELEGRAM_BOT_TOKEN"
+            printf 'NUXT_TELEGRAM_CHAT_ID=%s\n' "$NUXT_TELEGRAM_CHAT_ID"
+            printf 'NUXT_PUBLIC_SITE_URL=%s\n' "${NUXT_PUBLIC_SITE_URL:-https://ffa-neo.ru}"
+            printf 'APP_PORT=%s\n' "${APP_PORT:-3000}"
+          } > .env
+
+      - name: Сборка образа и перезапуск
+        run: docker compose up -d --build --remove-orphans
+
+      - name: Дождаться healthy
+        run: |
+          for _ in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' ffa-neo 2>/dev/null || echo missing)
+            case "$status" in
+              healthy) echo "Контейнер здоров"; exit 0 ;;
+              unhealthy) echo "Контейнер unhealthy"; break ;;
+            esac
+            sleep 5
+          done
+          echo "::error::Приложение не поднялось за 150 секунд"
+          docker compose logs --tail=200 web
+          exit 1
+
+      - name: Убрать .env и висящие образы
+        if: always()
+        run: |
+          rm -f .env
+          docker image prune -f

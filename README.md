@@ -128,11 +128,54 @@ server/utils/telegram.ts отправка в Telegram
 Фирменные материалы (логотип, баннер, скриншот сообщества) — в `docs/brand/`
 и `public/images/logo.jpg`.
 
+## Деплой (CI/CD)
+
+Раннер `hub-kz-37` стоит на самом прод-сервере, поэтому деплой — это локальная
+пересборка образа и перезапуск compose, без SSH.
+
+| Что | Когда | Что делает |
+|---|---|---|
+| `.github/workflows/ci.yml` | PR и пуш в `develop` | собирает образ (`npm ci` + `nuxt build`) и гоняет `npm run typecheck` |
+| `.github/workflows/deploy.yml` | пуш в `main`, кнопка Run workflow | `docker compose up -d --build` и ожидание healthcheck |
+
+Node на раннере не нужен — и сборка, и проверка типов идут внутри образа.
+
+### Что завести в настройках репозитория
+
+Settings → Secrets and variables → Actions:
+
+| Имя | Тип | Зачем |
+|---|---|---|
+| `NUXT_TELEGRAM_BOT_TOKEN` | secret | токен бота; без него заявки пишутся в лог сервера |
+| `NUXT_TELEGRAM_CHAT_ID` | secret | чат тренеров |
+| `NUXT_PUBLIC_SITE_URL` | variable | домен для canonical/OG/JSON-LD, по умолчанию `https://ffa-neo.ru` |
+| `APP_PORT` | variable | порт на хосте, по умолчанию `3000` |
+
+Секреты попадают в `.env` рядом с `docker-compose.yml` на время деплоя и удаляются
+последним шагом. Значения остаются в уже запущенном контейнере, поэтому ручной
+`docker compose up -d` на сервере поднимет сайт без Telegram — перезапускать прод
+правильнее кнопкой Run workflow.
+
+### Локально как в проде
+
+```bash
+cp .env.example .env      # + APP_PORT, если 3000 занят
+docker compose up -d --build
+docker compose logs -f web
+```
+
+Наружу контейнер отдаёт HTTP на `APP_PORT`. TLS и домен вешаются перед ним
+(nginx/Caddy на хосте) — в compose этого нет.
+
 ## Известные мелочи
 
 - При сборке `@nuxt/image` пишет `WARN sharp binaries for linux-x64 cannot be found`.
   Пакет `sharp` установлен и работает (`node -e "require('sharp')"`), предупреждение
   относится к трассировке зависимостей Nitro и на оптимизацию картинок не влияет.
+- Картинки в проде режет **вложенный `sharp` 0.32 из `ipx`**, а не `sharp` 0.35 из
+  `package.json`: именно он попадает в `.output`. Бинарник ему кладёт install-скрипт,
+  поэтому в `Dockerfile` после `npm ci --ignore-scripts` стоит `npm rebuild sharp` —
+  без этой строки `/_ipx/...` отдаёт 500, хотя сборка проходит успешно.
 
 ## Проверка перед публикацией
 

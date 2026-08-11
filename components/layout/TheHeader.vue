@@ -55,7 +55,17 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
     <div
       class="container-neo flex h-[4.5rem] items-center justify-between gap-6 md:h-[4.75rem]"
     >
-      <a :href="link('#top')" aria-label="На главную" @click="close">
+      <!--
+        flex обязателен: внутри ссылки знак — строчный элемент, под ним появляется
+        место под выносные элементы шрифта, ссылка становится выше картинки, и та
+        уезжает вверх от центра шапки. flex убирает строку целиком.
+      -->
+      <a
+        :href="link('#top')"
+        class="flex items-center"
+        aria-label="На главную"
+        @click="close"
+      >
         <LogoMark />
       </a>
 

@@ -10,7 +10,23 @@ const socials = computed(() => site.socials.filter((s) => s.url))
   <footer id="contacts" class="on-dark bg-neo-900 pb-20 lg:pb-0">
     <div class="container-neo grid gap-10 border-t border-white/12 pb-12 pt-16 lg:grid-cols-[1.2fr_0.7fr_1.1fr]">
       <div>
-        <LogoMark />
+        <!--
+          Неоновый знак со свечением. JPEG прозрачности не имеет, поэтому фон картинки
+          сведён ровно к #210d3f (bg-neo-900), а по рамке уходит в него плавно — стыка
+          с подложкой футера не видно. Пересобирается из `footer-logo.png`; при смене
+          фона футера картинку нужно собрать заново на новый цвет, иначе вылезет
+          прямоугольник. Годится только для тёмной подложки.
+          `block` обязателен: у строчной картинки снизу остаётся место под выносные
+          элементы шрифта, и отступ до текста получается больше заданного.
+        -->
+        <img
+          src="/images/footer-logo.jpg"
+          :alt="site.fullName"
+          width="1200"
+          height="425"
+          class="block h-auto w-full max-w-[17rem]"
+          decoding="async"
+        >
         <p class="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-white/60">
           {{ site.fullName }}. Тренируем детей с трёх лет в Липецке по методике,
           отточенной в Барселоне.

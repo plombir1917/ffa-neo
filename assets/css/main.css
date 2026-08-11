@@ -47,8 +47,17 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    /* Ровно высота фиксированной шапки (h-[4.5rem] в TheHeader) — иначе после
+       перехода по якорю между шапкой и блоком остаётся зазор или блок подныривает под неё. */
+    scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      /* md:h-[4.75rem] в TheHeader */
+      scroll-padding-top: 4.75rem;
+    }
   }
 
   body {

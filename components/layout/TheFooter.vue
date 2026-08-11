@@ -110,11 +110,12 @@ const socials = computed(() => site.socials.filter((s) => s.url));
           </li>
         </ul>
         <div class="flex flex-wrap gap-x-6 gap-y-2">
+          <p v-if="site.legal.entity">
+            {{ site.legal.entity }}, ИНН {{ site.legal.inn }}
+          </p>
           <NuxtLink to="/privacy" class="hover:text-white">
             Политика обработки персональных данных
           </NuxtLink>
-          <!-- TODO: добавить реквизиты организации, когда заказчик их пришлёт -->
-          <p v-if="site.legal.entity">{{ site.legal.entity }}</p>
         </div>
       </div>
     </div>

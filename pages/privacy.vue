@@ -1,13 +1,38 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
 
-const { public: { siteUrl } } = useRuntimeConfig()
+const { public: { siteUrl, ogImageVersion } } = useRuntimeConfig()
 const base = siteUrl.replace(/\/$/, '')
 
+const title = `Политика обработки персональных данных — ${site.fullName}`
+const description = 'Как футбольная академия «НЕО» обрабатывает персональные данные, оставленные через форму записи на сайте.'
+
+// Тот же кадр и та же версия, что на главной (см. pages/index.vue) — иначе у страницы
+// нет своего og:image вообще, и соцсети при расшаривании ссылки на политику подставляют
+// что придётся из содержимого страницы. robots: noindex сюда не относится — соцсети
+// его не учитывают, они всё равно читают og-теги на странице.
+const ogImage = `${base}/images/og-cover.jpg${ogImageVersion ? `?v=${ogImageVersion}` : ''}`
+
 useSeoMeta({
-  title: `Политика обработки персональных данных — ${site.fullName}`,
-  description: 'Как футбольная академия «НЕО» обрабатывает персональные данные, оставленные через форму записи на сайте.',
+  title,
+  description,
   robots: 'noindex, follow',
+  ogTitle: title,
+  ogDescription: description,
+  ogType: 'website',
+  ogUrl: `${base}/privacy`,
+  ogSiteName: site.fullName,
+  ogLocale: 'ru_RU',
+  ogImage,
+  ogImageSecureUrl: ogImage,
+  ogImageType: 'image/jpeg',
+  ogImageWidth: 1200,
+  ogImageHeight: 600,
+  ogImageAlt: `${site.fullName} — тренировки для детей в ${site.city}е`,
+  twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description,
+  twitterImage: ogImage,
 })
 
 // Канонический адрес нужен даже под noindex: страница доступна и по www, и по http,
@@ -38,9 +63,8 @@ const updated = '9 августа 2026 года' // TODO: обновлять д�
       <p class="mt-3 text-sm text-ink-muted">Редакция от {{ updated }}</p>
 
       <!--
-        TODO: юридический текст согласовать с заказчиком и внести реквизиты оператора
-        (наименование организации/ИП, ИНН, юридический адрес, почта для обращений)
-        в data/site.ts → site.legal и site.email.
+        TODO: юридический текст согласовать с заказчиком. Реквизиты оператора заполнены
+        (data/site.ts → site.legal), но e-mail для обращений (site.email) пока не подтверждён.
       -->
       <div class="mt-10 flex flex-col gap-6 text-ink-soft [&_h2]:mt-4 [&_h2]:text-ink [&_li]:leading-relaxed [&_p]:leading-relaxed">
         <p>
@@ -48,6 +72,17 @@ const updated = '9 августа 2026 года' // TODO: обновлять д�
           (далее — «Академия») обрабатывает персональные данные посетителей сайта
           футбольной академии «НЕО» в городе {{ site.city }}.
         </p>
+
+        <dl v-if="site.legal.inn" class="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[9rem_1fr]">
+          <dt class="font-semibold text-ink">ИНН</dt>
+          <dd>{{ site.legal.inn }}</dd>
+          <dt class="font-semibold text-ink">КПП</dt>
+          <dd>{{ site.legal.kpp }}</dd>
+          <dt class="font-semibold text-ink">ОГРН</dt>
+          <dd>{{ site.legal.ogrn }}</dd>
+          <dt class="font-semibold text-ink">Юридический адрес</dt>
+          <dd>{{ site.legal.address }}</dd>
+        </dl>
 
         <h2 class="text-xl font-bold">1. Какие данные мы собираем</h2>
         <p>

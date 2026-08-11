@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { photos } from '~/data/photos';
-import { locations, site } from '~/data/site';
+import { site } from '~/data/site';
 
 const {
   public: { siteUrl },
 } = useRuntimeConfig();
+
+const base = siteUrl.replace(/\/$/, '');
 
 const title =
   'Футбольная академия «НЕО» в Липецке — тренировки для детей с 3 лет';
@@ -12,46 +13,38 @@ const description =
   'Академия будущего «НЕО»: тренируем детей с 3 лет по методике, отточенной в Барселоне. ' +
   '3 площадки в Липецке, первое занятие бесплатно. Запись по телефону +7 (980) 252-27-61.';
 
+/** Отдельный кадр 1200×630: соцсети и поиск не любят тяжёлые картинки произвольных пропорций. */
+const ogImage = `${base}/images/og-cover.jpg`;
+
 useSeoMeta({
   title,
   description,
   ogTitle: title,
   ogDescription: description,
   ogType: 'website',
-  ogUrl: siteUrl,
+  ogUrl: `${base}/`,
+  ogSiteName: site.fullName,
   ogLocale: 'ru_RU',
-  ogImage: `${siteUrl}${photos.cupCelebration.src}`,
-  ogImageAlt: photos.cupCelebration.alt,
+  ogImage,
+  ogImageSecureUrl: ogImage,
+  ogImageType: 'image/jpeg',
+  ogImageWidth: 1200,
+  // 600, а не канонические 630: размер обязан совпадать с файлом, иначе клиент
+  // резервирует место под другие пропорции и кадрирует превью по-своему
+  ogImageHeight: 600,
+  ogImageAlt: `${site.fullName} — тренировки для детей в ${site.city}е`,
   twitterCard: 'summary_large_image',
+  twitterTitle: title,
+  twitterDescription: description,
+  twitterImage: ogImage,
 });
 
 useHead({
-  link: [{ rel: 'canonical', href: siteUrl }],
+  link: [{ rel: 'canonical', href: `${base}/` }],
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'SportsActivityLocation',
-        name: site.fullName,
-        description: description,
-        url: siteUrl,
-        telephone: site.phone.raw,
-        image: `${siteUrl}${photos.cupCelebration.src}`,
-        logo: `${siteUrl}/images/logo-mark.png`,
-        areaServed: site.city,
-        sport: 'Футбол',
-        location: locations.map((l) => ({
-          '@type': 'Place',
-          name: l.name,
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: l.address,
-            addressLocality: site.city,
-            addressCountry: 'RU',
-          },
-        })),
-      }),
+      innerHTML: JSON.stringify(buildSchema({ siteUrl, description, ogImage })),
     },
   ],
 });

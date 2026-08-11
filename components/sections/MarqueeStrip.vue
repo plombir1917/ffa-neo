@@ -1,12 +1,26 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
+import { marqueeWords as words } from '~/data/site'
 
-const words = [site.slogan, site.name, site.tagline, site.city, 'Дети с 3 лет']
+/**
+ * Длительность цикла считается из содержимого, а не задана числом.
+ *
+ * Анимация всегда прокручивает ленту ровно на половину её ширины, поэтому при
+ * фиксированных 42 секундах каждое новое слово ускоряло бы строку — с двумя десятками
+ * слов она бы просто мелькала. Коэффициенты подобраны по исходному виду строки:
+ * примерно полсекунды на знак плюс постоянная добавка на отступы и значок мяча.
+ */
+const durationSec = computed(() => {
+  const chars = words.reduce((sum, word) => sum + word.length, 0)
+  return Math.round(chars * 0.45 + words.length * 2.64)
+})
 </script>
 
 <template>
   <div class="overflow-hidden bg-neo-600 py-4 md:py-5" aria-hidden="true">
-    <div class="flex w-max animate-marquee">
+    <div
+      class="flex w-max animate-marquee"
+      :style="{ animationDuration: `${durationSec}s` }"
+    >
       <!-- две одинаковые ленты подряд, чтобы цикл был бесшовным -->
       <div v-for="copy in 2" :key="copy" class="flex shrink-0 items-center">
         <span

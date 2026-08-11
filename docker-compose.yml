@@ -13,6 +13,10 @@ services:
       NUXT_TELEGRAM_BOT_TOKEN: ${NUXT_TELEGRAM_BOT_TOKEN:-}
       NUXT_TELEGRAM_CHAT_ID: ${NUXT_TELEGRAM_CHAT_ID:-}
       NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://ffa-neo.ru}
+      # пустые значения = мета-тег подтверждения и счётчик просто не выводятся
+      NUXT_PUBLIC_YANDEX_VERIFICATION: ${NUXT_PUBLIC_YANDEX_VERIFICATION:-}
+      NUXT_PUBLIC_GOOGLE_VERIFICATION: ${NUXT_PUBLIC_GOOGLE_VERIFICATION:-}
+      NUXT_PUBLIC_METRIKA_ID: ${NUXT_PUBLIC_METRIKA_ID:-}
     logging:
       driver: json-file
       options:

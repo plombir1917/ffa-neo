@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
 
+const { public: { siteUrl } } = useRuntimeConfig()
+const base = siteUrl.replace(/\/$/, '')
+
 useSeoMeta({
   title: `Политика обработки персональных данных — ${site.fullName}`,
   description: 'Как футбольная академия «НЕО» обрабатывает персональные данные, оставленные через форму записи на сайте.',
   robots: 'noindex, follow',
+})
+
+// Канонический адрес нужен даже под noindex: страница доступна и по www, и по http,
+// и без него поисковик может выбрать «главной» версией любую из них.
+useHead({
+  link: [{ rel: 'canonical', href: `${base}/privacy` }],
 })
 
 const updated = '9 августа 2026 года' // TODO: обновлять дату при правках документа

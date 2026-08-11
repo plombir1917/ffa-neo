@@ -9,7 +9,14 @@
  * / и /privacy внутри SPA и не всплывает повторно, пока не будет настоящей
  * перезагрузки страницы.
  */
+/** Минимум, сколько заставка висит в любом случае — под неё сверстана анимация полосы. */
 const DURATION_MS = 3_000;
+
+/**
+ * Предел ожидания картинок и шрифтов. На медленном канале лучше показать страницу
+ * с недогруженным низом, чем держать человека перед заставкой бесконечно.
+ */
+const MAX_WAIT_MS = 12_000;
 
 // Vue не разрешает <style> прямо в шаблоне компонента (даже внутри <noscript>) —
 // это «тег с побочным эффектом». Кладём фолбэк в <head> через useHead: без JS
@@ -21,9 +28,38 @@ useHead({
 });
 
 const visible = ref(true);
-let timer: ReturnType<typeof setTimeout> | undefined;
+let cancelled = false;
 
-onMounted(() => {
+/** Пауза, которую можно не ждать при размонтировании. */
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Ждёт, пока браузер докачает и раскодирует все картинки страницы.
+ *
+ * Считаем по `document.images`: разметка приходит с сервера целиком, поэтому
+ * к моменту гидрации в DOM уже есть все `<img>` — и первого экрана, и нижних секций.
+ * Ошибки намеренно проглатываем: одна битая картинка не повод держать заставку.
+ */
+async function waitForImages() {
+  const images = Array.from(document.images);
+
+  await Promise.all(
+    images.map(
+      (img) =>
+        img.complete
+        || new Promise<void>((resolve) => {
+          img.addEventListener('load', () => resolve(), { once: true });
+          img.addEventListener('error', () => resolve(), { once: true });
+        }),
+    ),
+  );
+
+  // Декодирование — отдельный этап: без него первый показ картинки при прокрутке
+  // всё равно стоил бы кадра, только уже после снятия заставки.
+  await Promise.allSettled(images.map((img) => img.decode?.()));
+}
+
+onMounted(async () => {
   // Тело не должно скроллиться под заставкой — иначе после её исчезновения
   // страница окажется не в том месте, если за эти секунды случайно свайпнули.
   document.body.style.overflow = 'hidden';
@@ -31,15 +67,24 @@ onMounted(() => {
   // performance.now() уже отсчитывает время от начала навигации, поэтому
   // учитывает время на загрузку и гидрацию: на медленном канале заставка
   // не закроется раньше, чем реально пройдут DURATION_MS с открытия страницы.
-  const remaining = Math.max(DURATION_MS - performance.now(), 0);
-  timer = setTimeout(() => {
-    visible.value = false;
-    document.body.style.overflow = '';
-  }, remaining);
+  const minimum = delay(Math.max(DURATION_MS - performance.now(), 0));
+
+  // Шрифты ждём вместе с картинками: подмена шрифта на середине страницы
+  // выглядит как рывок вёрстки ровно там, куда человек только что долистал.
+  const assets = Promise.all([waitForImages(), document.fonts?.ready]);
+
+  await Promise.all([
+    minimum,
+    Promise.race([assets, delay(Math.max(MAX_WAIT_MS - performance.now(), 0))]),
+  ]);
+
+  if (cancelled) return;
+  visible.value = false;
+  document.body.style.overflow = '';
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(timer);
+  cancelled = true;
   document.body.style.overflow = '';
 });
 </script>

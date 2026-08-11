@@ -63,7 +63,24 @@ function onKeydown(event: KeyboardEvent) {
         :aria-labelledby="`tab-${current.id}`"
         class="mt-10 grid items-start gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14"
       >
-        <PhotoSlot :key="current.id" :photo="current.photo" ratio="4/5" :hint="current.photoHint" sizes="xs:92vw lg:30vw hd:30vw" />
+        <!--
+          Отрисованы кадры всех групп, а не только активной: скрытая через v-show
+          картинка всё равно попадает в DOM и грузится вместе с остальными, пока
+          висит заставка. С v-if в разметке был бы только активный кадр, и при
+          переключении вкладки фото качалось бы на глазах у человека.
+          Обёртка нужна, чтобы три слота заняли одну ячейку сетки, а не три.
+        -->
+        <div>
+          <PhotoSlot
+            v-for="(program, i) in programs"
+            v-show="activeIndex === i"
+            :key="program.id"
+            :photo="program.photo"
+            ratio="4/5"
+            :hint="program.photoHint"
+            sizes="xs:92vw lg:30vw hd:30vw"
+          />
+        </div>
 
         <div>
           <p class="max-w-[54ch] text-xl leading-snug">{{ current.lead }}</p>

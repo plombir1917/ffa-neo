@@ -32,6 +32,9 @@ jobs:
           NUXT_TELEGRAM_CHAT_ID: ${{ secrets.NUXT_TELEGRAM_CHAT_ID }}
           NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL }}
           APP_PORT: ${{ vars.APP_PORT }}
+          NUXT_PUBLIC_YANDEX_VERIFICATION: ${{ vars.NUXT_PUBLIC_YANDEX_VERIFICATION }}
+          NUXT_PUBLIC_GOOGLE_VERIFICATION: ${{ vars.NUXT_PUBLIC_GOOGLE_VERIFICATION }}
+          NUXT_PUBLIC_METRIKA_ID: ${{ vars.NUXT_PUBLIC_METRIKA_ID }}
         run: |
           umask 077
           {
@@ -39,6 +42,9 @@ jobs:
             printf 'NUXT_TELEGRAM_CHAT_ID=%s\n' "$NUXT_TELEGRAM_CHAT_ID"
             printf 'NUXT_PUBLIC_SITE_URL=%s\n' "${NUXT_PUBLIC_SITE_URL:-https://ffa-neo.ru}"
             printf 'APP_PORT=%s\n' "${APP_PORT:-3000}"
+            printf 'NUXT_PUBLIC_YANDEX_VERIFICATION=%s\n' "$NUXT_PUBLIC_YANDEX_VERIFICATION"
+            printf 'NUXT_PUBLIC_GOOGLE_VERIFICATION=%s\n' "$NUXT_PUBLIC_GOOGLE_VERIFICATION"
+            printf 'NUXT_PUBLIC_METRIKA_ID=%s\n' "$NUXT_PUBLIC_METRIKA_ID"
           } > .env
 
       - name: Сборка образа и перезапуск

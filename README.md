@@ -150,6 +150,12 @@ Settings → Secrets and variables → Actions:
 | `NUXT_TELEGRAM_CHAT_ID` | secret | чат тренеров |
 | `NUXT_PUBLIC_SITE_URL` | variable | домен для canonical/OG/JSON-LD, по умолчанию `https://ffa-neo.ru` |
 | `APP_PORT` | variable | порт на хосте, по умолчанию `3000` |
+| `NUXT_PUBLIC_YANDEX_VERIFICATION` | variable | код подтверждения Яндекс.Вебмастера |
+| `NUXT_PUBLIC_GOOGLE_VERIFICATION` | variable | код подтверждения Google Search Console |
+| `NUXT_PUBLIC_METRIKA_ID` | variable | номер счётчика Яндекс.Метрики |
+
+Три последние можно не задавать: пустое значение означает «не выводить тег и не
+подключать счётчик».
 
 Секреты попадают в `.env` рядом с `docker-compose.yml` на время деплоя и удаляются
 последним шагом. Значения остаются в уже запущенном контейнере, поэтому ручной
@@ -192,8 +198,69 @@ docker compose logs -f web
 4. **Закрыть прямой доступ по IP:** в `docker-compose.yml` заменить проброс порта на
    `127.0.0.1:${APP_PORT:-3000}:3000` и задеплоить. Иначе сайт остаётся доступен на
    `http://37.233.81.42:3000` в обход HTTPS — а для поиска это дубль сайта.
+5. **Склеить www с основным доменом.** После certbot оба адреса отдают одно и то же,
+   и поисковик считает их разными сайтами. В `/etc/nginx/sites-available/ffa-neo.ru`
+   у блока с `listen 443` оставить только `server_name ffa-neo.ru;` и добавить рядом:
+
+   ```nginx
+   server {
+       listen 443 ssl;
+       server_name www.ffa-neo.ru;
+       ssl_certificate     /etc/letsencrypt/live/ffa-neo.ru/fullchain.pem;
+       ssl_certificate_key /etc/letsencrypt/live/ffa-neo.ru/privkey.pem;
+       return 301 https://ffa-neo.ru$request_uri;
+   }
+   ```
+
+   Затем `sudo nginx -t && sudo systemctl reload nginx`. Canonical в разметке уже
+   указывает на адрес без www, редирект закрывает вопрос окончательно.
 
 `NUXT_PUBLIC_SITE_URL` можно не задавать: значение по умолчанию — уже `https://ffa-neo.ru`.
+
+## SEO
+
+Что уже сделано в коде:
+
+| Где | Что |
+|---|---|
+| `pages/index.vue` | title, description, canonical, полный набор Open Graph и Twitter Card |
+| `utils/schema.ts` | Schema.org одним `@graph`: организация, площадки, страница, блок вопросов |
+| `error.vue` | 404 отдаёт код 404 и `noindex, follow` |
+| `server/routes/sitemap.xml.get.ts` | карта сайта без закрытых от индексации адресов |
+| `public/robots.txt` | закрыт `/api/`, указана карта сайта |
+| `nuxt.config.ts` | иконки, манифест, `theme-color` |
+| `app.vue` | мета-теги подтверждения прав (появляются, только если задать переменную) |
+
+Разметка `FAQPage` собирается из `data/journey.ts` — из того же массива, который
+показан в блоке вопросов. Это не случайность: если разметка и видимый текст разойдутся,
+расширенный сниппет снимут. Правите вопросы — правится и разметка, руками ничего не дублируется.
+
+Отзывов и рейтингов в разметке намеренно нет: `aggregateRating` без настоящих отзывов —
+основание для ручных санкций, а не способ получить звёздочки в выдаче.
+
+### Поисковые системы
+
+1. **Яндекс.Вебмастер** → добавить сайт → способ «Мета-тег» → скопировать значение
+   `content` → положить в GitHub Variables как `NUXT_PUBLIC_YANDEX_VERIFICATION` →
+   задеплоить → нажать «Проверить». Дальше: «Индексирование» → «Переобход страниц».
+2. **Google Search Console** → тем же способом через `NUXT_PUBLIC_GOOGLE_VERIFICATION`.
+3. В обоих указать карту сайта: `https://ffa-neo.ru/sitemap.xml`.
+4. **Яндекс.Бизнес** — для локального бизнеса даёт больше трафика, чем любая правка кода:
+   карточка с адресами площадок, телефоном и фото попадает в Карты и в выдачу.
+5. **Метрика**: номер счётчика в `NUXT_PUBLIC_METRIKA_ID`. Цель `lead` уже отправляется
+   из `composables/useLeadForm.ts` после успешной заявки — в интерфейсе Метрики нужно
+   создать цель типа «JavaScript-событие» с идентификатором `lead`.
+
+Вебвизор в `plugins/metrika.client.ts` намеренно выключен: он пишет сессию целиком,
+включая имя ребёнка и телефон в форме. Включать — только вместе с настройкой
+маскирования полей.
+
+### Картинка для соцсетей
+
+`public/images/og-cover.jpg`, 1200×630. Сейчас там временный кроп с общего фото —
+замените файл на готовый макет, ничего в коде править не нужно, путь и размеры уже прописаны.
+Проверить, как превью выглядит после замены: [Telegram](https://t.me/WebpageBot),
+[VK](https://vk.com/dev/pages.clearCache), [Facebook](https://developers.facebook.com/tools/debug/).
 
 ## Известные мелочи
 

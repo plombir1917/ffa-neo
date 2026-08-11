@@ -26,12 +26,18 @@ withDefaults(
 
 <template>
   <figure class="relative overflow-hidden bg-neo-800" :style="{ aspectRatio: ratio }">
+    <!--
+      Все кадры грузятся сразу, а не по мере подхода к экрану: заставка держится,
+      пока они не догрузятся, поэтому дальше страница листается без дозагрузок.
+      Ленивая загрузка здесь сломала бы саму идею — картинка ниже экрана
+      не начала бы качаться, и ждать её было бы нечего.
+    -->
     <NuxtImg
       v-if="photo"
       :src="photo.src"
       :alt="photo.alt"
       :sizes="sizes"
-      :loading="priority ? 'eager' : 'lazy'"
+      loading="eager"
       :fetchpriority="priority ? 'high' : undefined"
       :preload="priority"
       format="webp"

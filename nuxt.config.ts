@@ -38,23 +38,26 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'ru' },
       // иконки собраны из настоящего знака академии (public/images/logo-mark.png)
       link: [
+        // .ico первым: старые краулеры и Яндекс.Вебмастер берут именно его
+        { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
         {
           rel: 'icon',
           type: 'image/png',
           sizes: '32x32',
-          href: '/favicon-32.png',
+          href: '/favicon-32x32.png',
         },
         {
           rel: 'icon',
           type: 'image/png',
-          sizes: '64x64',
-          href: '/favicon-64.png',
+          sizes: '16x16',
+          href: '/favicon-16x16.png',
         },
         {
           rel: 'apple-touch-icon',
           sizes: '180x180',
           href: '/apple-touch-icon.png',
         },
+        { rel: 'manifest', href: '/site.webmanifest' },
       ],
       meta: [
         { name: 'theme-color', content: '#1A0B2E' },
@@ -95,6 +98,13 @@ export default defineNuxtConfig({
     telegramChatId: '',
     public: {
       siteUrl: 'https://ffa-neo.ru',
+      // Коды подтверждения прав из Яндекс.Вебмастера и Google Search Console.
+      // Пустая строка = мета-тег не выводится, поэтому править код не нужно —
+      // достаточно задать переменную окружения (см. README, «Поисковые системы»).
+      yandexVerification: '',
+      googleVerification: '',
+      /** Номер счётчика Яндекс.Метрики. Пусто — счётчик не подключается вовсе. */
+      metrikaId: '',
     },
   },
 });

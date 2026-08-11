@@ -103,6 +103,9 @@ export function useLeadForm(source: string) {
         },
       })
       status.value = 'success'
+      // Цель «lead» в Метрике: конверсия считается по факту принятой заявки,
+      // а не по нажатию кнопки — иначе в статистику попадут неудачные отправки.
+      reachGoal('lead')
     } catch (e) {
       status.value = 'error'
       serverError.value =

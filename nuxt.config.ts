@@ -1,4 +1,22 @@
+import { statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
+
+/**
+ * Версия og-картинки — время её последнего изменения на диске. Соцсети (VK, Telegram,
+ * Facebook…) кешируют превью по URL, а не по содержимому файла: без этого замена
+ * `public/images/og-cover.jpg` никак не сказывалась бы на уже расшаренных ссылках,
+ * и каждый раз пришлось бы вручную просить площадки перечитать страницу. Так URL
+ * меняется сам при каждой замене файла — руками ничего бампать не нужно.
+ */
+let ogImageVersion = '';
+try {
+  const ogCoverPath = fileURLToPath(new URL('./public/images/og-cover.jpg', import.meta.url));
+  ogImageVersion = String(Math.round(statSync(ogCoverPath).mtimeMs));
+} catch {
+  // Файла ещё нет (например, при первой сборке пустого проекта) — версии не будет,
+  // но сборка не должна из-за этого падать.
+}
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
@@ -98,6 +116,7 @@ export default defineNuxtConfig({
     telegramChatId: '',
     public: {
       siteUrl: 'https://ffa-neo.ru',
+      ogImageVersion,
       // Коды подтверждения прав из Яндекс.Вебмастера и Google Search Console.
       // Пустая строка = мета-тег не выводится, поэтому править код не нужно —
       // достаточно задать переменную окружения (см. README, «Поисковые системы»).

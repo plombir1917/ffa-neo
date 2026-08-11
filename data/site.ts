@@ -24,9 +24,12 @@ export const site = {
     role: 'Главный тренер академии',
   },
 
-  /** TODO: указать реальные ссылки на соцсети. Пустая строка = блок не показывается. */
+  /**
+   * Пустая строка = ссылка не показывается в футере и не уходит в разметку `sameAs`.
+   * TODO: заказчику — подтвердить Telegram и WhatsApp.
+   */
   socials: [
-    { id: 'vk', label: 'ВКонтакте', url: '' },
+    { id: 'vk', label: 'ВК', url: 'https://vk.ru/ffa_neo' },
     { id: 'telegram', label: 'Telegram', url: '' },
     { id: 'whatsapp', label: 'WhatsApp', url: '' },
   ],
@@ -39,15 +42,15 @@ export const site = {
     entity: '',
     inn: '',
   },
-} as const
+} as const;
 
 export type Location = {
-  id: string
-  name: string
-  address: string
-  note: string
-  mapLink: string
-}
+  id: string;
+  name: string;
+  address: string;
+  note: string;
+  mapLink: string;
+};
 
 export const locations: Location[] = [
   {
@@ -55,7 +58,8 @@ export const locations: Location[] = [
     name: 'Манеж «Европейский»',
     address: 'ул. Леонтьева Кривенкова, 28',
     note: 'Крытый манеж. Здесь занимаются группы, которые тренируются круглый год.',
-    mapLink: 'https://yandex.ru/maps/?text=Липецк, улица Леонтьева Кривенкова, 28',
+    mapLink:
+      'https://yandex.ru/maps/?text=Липецк, улица Леонтьева Кривенкова, 28',
   },
   {
     id: 'lgtu',
@@ -71,7 +75,7 @@ export const locations: Location[] = [
     note: 'Ближе всего тем, кто живёт в центре города.',
     mapLink: 'https://yandex.ru/maps/?text=Липецк, улица Интернациональная, 5',
   },
-]
+];
 
 /**
  * Бегущая строка между секциями.
@@ -106,7 +110,7 @@ export const marqueeWords: string[] = [
   'Футбол для детей',
   'Приходите на пробное',
   'Растим игроков',
-]
+];
 
 export const nav = [
   { label: 'О нас', href: '#about' },
@@ -114,4 +118,4 @@ export const nav = [
   { label: 'Тренеры', href: '#coaches' },
   { label: 'Площадки', href: '#locations' },
   { label: 'Вопросы', href: '#faq' },
-] as const
+] as const;

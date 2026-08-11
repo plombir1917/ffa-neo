@@ -11,7 +11,9 @@ import tailwindcss from '@tailwindcss/vite';
  */
 let ogImageVersion = '';
 try {
-  const ogCoverPath = fileURLToPath(new URL('./public/images/og-cover.jpg', import.meta.url));
+  const ogCoverPath = fileURLToPath(
+    new URL('./public/images/og-cover.jpg', import.meta.url),
+  );
   ogImageVersion = String(Math.round(statSync(ogCoverPath).mtimeMs));
 } catch {
   // Файла ещё нет (например, при первой сборке пустого проекта) — версии не будет,
@@ -120,8 +122,8 @@ export default defineNuxtConfig({
       // Коды подтверждения прав из Яндекс.Вебмастера и Google Search Console.
       // Пустая строка = мета-тег не выводится, поэтому править код не нужно —
       // достаточно задать переменную окружения (см. README, «Поисковые системы»).
-      yandexVerification: '',
-      googleVerification: '',
+      yandexVerification: 'e303c91744faeae1',
+      googleVerification: 'I90dKaEfpGASsnhSY4C6mA0FJLi8JxfhAYduuZSU29g',
       /** Номер счётчика Яндекс.Метрики. Пусто — счётчик не подключается вовсе. */
       metrikaId: '',
     },

@@ -67,14 +67,6 @@ function centerFor(coords: [number, number]) {
   return map.unproject(map.project(coords, ZOOM).add([0, rect.height / 2]), ZOOM);
 }
 
-function showAll() {
-  if (!map) return;
-  map.flyToBounds(
-    props.locations.map((l) => l.coords),
-    { padding: [64, 64], maxZoom: 14, duration: reduceMotion ? 0 : 0.9 },
-  );
-}
-
 onMounted(async () => {
   const L = (await import('leaflet')).default;
   if (!canvas.value) return;
@@ -103,7 +95,7 @@ onMounted(async () => {
   markers = props.locations.map((location, i) => {
     const icon = L.divIcon({
       className: 'neo-pin',
-      html: `<span class="neo-pin__ring"></span><span class="neo-pin__dot">${i + 1}</span>`,
+      html: '<span class="neo-pin__ring"></span><span class="neo-pin__dot"></span>',
       iconSize: [30, 30],
       iconAnchor: [15, 15],
     });
@@ -253,23 +245,12 @@ onBeforeUnmount(() => {
             :aria-pressed="i === active"
             @click="active = i"
           >
-            <span class="tabular-nums">0{{ i + 1 }}</span>
-            <span class="ml-1.5">{{ location.short }}</span>
+            {{ location.short }}
             <span
               class="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-neo-600 transition-transform duration-300 ease-[var(--ease-quint)]"
               :class="i === active ? 'scale-x-100' : 'scale-x-0'"
               aria-hidden="true"
             />
-          </button>
-
-          <span class="h-3 w-px bg-ink/20" aria-hidden="true" />
-
-          <button
-            type="button"
-            class="neo-map__text pb-1 text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-ink-muted transition-colors hover:text-ink"
-            @click="showAll"
-          >
-            Все сразу
           </button>
         </div>
 
@@ -412,16 +393,10 @@ onBeforeUnmount(() => {
 
 .neo-pin__dot {
   grid-area: 1 / 1;
-  display: grid;
-  place-items: center;
   width: 26px;
   height: 26px;
   border-radius: 999px;
   background: var(--color-ink);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
   box-shadow:
     0 0 0 3px #fff,
     0 6px 16px -6px rgb(18 16 26 / 0.75);

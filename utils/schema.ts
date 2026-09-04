@@ -66,6 +66,12 @@ export function buildSchema({ siteUrl, description, ogImage }: SchemaInput) {
         addressRegion: 'Липецкая область',
         addressCountry: 'RU',
       },
+      // Координаты те же, что у метки на карте площадок (data/site.ts).
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: l.coords[0],
+        longitude: l.coords[1],
+      },
       hasMap: l.mapLink,
     })),
     // Пробное занятие — реальное предложение академии, оно же главный оффер страницы.

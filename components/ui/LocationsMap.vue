@@ -156,8 +156,27 @@ function tuneLabels(instance: MapLibreMap) {
   }
 }
 
+/**
+ * Схлопывает компактный копирайт.
+ *
+ * MapLibre раскрывает его в тот момент, когда у карты появляются источники:
+ * до этого блок помечен пустым и классы вообще не навешиваются, поэтому сразу
+ * после `addControl` закрывать нечего. Зовём после загрузки — тогда значок «i»
+ * лежит закрытым, а по клику раскрывается как обычно.
+ */
+function collapseAttribution(instance: MapLibreMap) {
+  instance
+    .getContainer()
+    .querySelector('.maplibregl-ctrl-attrib')
+    ?.classList.remove('maplibregl-compact-show');
+}
+
 async function init() {
-  const { Map: MapLibre, Marker: MapMarker } = await import('maplibre-gl');
+  const {
+    Map: MapLibre,
+    Marker: MapMarker,
+    AttributionControl,
+  } = await import('maplibre-gl');
   if (!canvas.value) return;
 
   reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -183,6 +202,10 @@ async function init() {
   });
   map.touchZoomRotate.disableRotation();
 
+  // Копирайт обязателен по лицензии данных, но списку ссылок в углу карты
+  // не место: складываем его в значок «i», который раскрывается по клику.
+  map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
+
   markers = props.locations.map((location, i) => {
     const el = document.createElement('button');
     el.type = 'button';
@@ -202,13 +225,17 @@ async function init() {
 
   map.on('load', () => {
     tuneLabels(map!);
+    collapseAttribution(map!);
     focusActive(false);
   });
 
   // Заглушку убираем не по `load` (это всего лишь «стиль разобран»), а по первому
   // `idle`: к нему тайлы вокруг метки уже отрисованы. Иначе на секунду-другую
   // видно пустую заливку вместо карты.
-  map.once('idle', () => (ready.value = true));
+  map.once('idle', () => {
+    collapseAttribution(map!);
+    ready.value = true;
+  });
   map.on('resize', () => focusActive(false));
 }
 
@@ -351,14 +378,10 @@ onBeforeUnmount(() => {
       </div>
 
       <!--
-        На узком экране копирайт уходит под описание отдельной строкой: в одной
-        строке он не помещается рядом с адресом и уезжает за край карты.
         Нижний отступ слоя оставляет место под липкую панель «Позвонить /
         Записаться» — иначе она накрывает ссылку на маршрут.
       -->
-      <div
-        class="container-neo flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4"
-      >
+      <div class="container-neo">
         <!--
           В разметке лежат все три описания, а не только выбранное: так адреса
           остаются в HTML для поиска, и переключение получается плавным — неактивные
@@ -413,23 +436,6 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!--
-          Лицензии требуют назвать источник данных и тайлов. Держим это в одну
-          строку и с единственной ссылкой: угол карты — не место для списка
-          адресов.
-        -->
-        <p
-          class="neo-map__text text-[0.625rem] leading-tight text-ink-muted sm:shrink-0 sm:text-right"
-        >
-          ©
-          <a
-            href="https://www.openstreetmap.org/copyright"
-            target="_blank"
-            rel="noopener nofollow"
-            class="pointer-events-auto underline underline-offset-2"
-            >OpenStreetMap</a
-          >, OpenFreeMap
-        </p>
       </div>
     </div>
   </div>
@@ -448,6 +454,29 @@ onBeforeUnmount(() => {
    вне поддерева компонента. Поэтому имена классов с префиксом neo-. */
 .neo-map .maplibregl-map {
   font-family: inherit;
+}
+
+/* Чёрно-белую карту делает фильтр на самом холсте, а не на всём виджете:
+   метки и текст поверх карты — обычный DOM рядом с холстом, и они остаются
+   цветными. Небольшой контраст возвращает то, что съедает обесцвечивание. */
+.neo-map .maplibregl-canvas {
+  filter: grayscale(1) contrast(1.06);
+}
+
+/* Значок копирайта: нужен по лицензии, но в глаза лезть не должен. */
+.neo-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 0.75rem;
+  background: rgb(255 255 255 / 0.6);
+  font-family: inherit;
+  font-size: 0.6875rem;
+}
+
+.neo-map .maplibregl-ctrl-attrib-button {
+  opacity: 0.5;
+}
+
+.neo-map .maplibregl-ctrl-attrib-button:hover {
+  opacity: 1;
 }
 
 .neo-map .maplibregl-cooperative-gesture-screen {

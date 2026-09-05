@@ -153,6 +153,44 @@ const passes = computed(() =>
   }),
 );
 
+/**
+ * Пометки тренера на полях схемы: перебежки со стрелками и крестики соперников.
+ * Смысла в них нет — это фактура, поэтому они не кликаются и не озвучиваются.
+ * Появляются не разом, а по мере прокрутки секции: доска на глазах заполняется,
+ * как во время разбора.
+ *
+ * Координаты держим в пределах 25–78 по ширине: на телефоне поле развёрнуто
+ * и обрезано по краям, и всё, что дальше, уходит за кадр.
+ */
+const decor = [
+  { kind: 'run', from: [30, 14], ctrl: [43, 8], to: [56, 15], at: 0.1 },
+  { kind: 'cross', at: 0.18, x: 34, y: 45 },
+  { kind: 'run', from: [56, 54], ctrl: [66, 63], to: [76, 57], at: 0.42 },
+  { kind: 'cross', at: 0.55, x: 57, y: 21 },
+  { kind: 'cross', at: 0.78, x: 70, y: 43 },
+] as const;
+
+/**
+ * Наконечник стрелки: две короткие черты под углом к касательной в конце дуги.
+ * У квадратичной кривой касательная в конце — направление от опорной точки
+ * к концу, считать производную не нужно.
+ */
+function arrowHead(ctrl: readonly number[], to: readonly number[]) {
+  const angle = Math.atan2(to[1]! - ctrl[1]!, to[0]! - ctrl[0]!);
+  const length = 4;
+  const spread = 0.42;
+  const wing = (sign: number) =>
+    `${to[0]! - length * Math.cos(angle + sign * spread)} ${
+      to[1]! - length * Math.sin(angle + sign * spread)
+    }`;
+  return `M${wing(-1)}L${to[0]} ${to[1]}L${wing(1)}`;
+}
+
+/** Пометка уже показана? Порог — доля пройденной секции. */
+function shown(at: number) {
+  return progress.value >= at;
+}
+
 /** Заполнение одного деления полосы прогресса: 0 — ещё впереди, 1 — пройдено. */
 function fill(i: number) {
   return Math.min(1, Math.max(0, progress.value * props.items.length - i));
@@ -263,6 +301,34 @@ useEventListener('resize', measure);
                 <circle cx="50" cy="34" :r="px(2.5)" />
                 <circle cx="11" cy="34" :r="px(2.5)" />
                 <circle cx="89" cy="34" :r="px(2.5)" />
+              </g>
+
+              <!-- пометки тренера: проявляются по мере прокрутки секции -->
+              <g
+                stroke="currentColor"
+                :stroke-width="px(1.6)"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="text-white/35"
+              >
+                <template v-for="(mark, i) in decor" :key="`decor-${i}`">
+                  <g
+                    class="transition-opacity duration-700 ease-out"
+                    :class="shown(mark.at) ? 'opacity-100' : 'opacity-0'"
+                  >
+                    <template v-if="mark.kind === 'run'">
+                      <path
+                        :d="`M${mark.from[0]} ${mark.from[1]} Q${mark.ctrl[0]} ${mark.ctrl[1]} ${mark.to[0]} ${mark.to[1]}`"
+                        :stroke-dasharray="`${px(5)} ${px(5)}`"
+                      />
+                      <path :d="arrowHead(mark.ctrl, mark.to)" />
+                    </template>
+                    <path
+                      v-else
+                      :d="`M${mark.x - 2} ${mark.y - 2}l4 4M${mark.x + 2} ${mark.y - 2}l-4 4`"
+                    />
+                  </g>
+                </template>
               </g>
 
               <!-- Пас пунктиром: базовая линия видна всегда, поверх неё дорисовывается яркая. -->
@@ -381,11 +447,11 @@ useEventListener('resize', measure);
             role="tabpanel"
             :aria-labelledby="`reason-tab-${i}`"
             :aria-hidden="active !== i"
-            class="transition-opacity ease-out"
+            class="transition-opacity ease-in-out"
             :class="
               active === i
-                ? 'relative opacity-100 delay-200 duration-700'
-                : 'pointer-events-none absolute inset-x-0 bottom-0 opacity-0 duration-200'
+                ? 'relative opacity-100 delay-300 duration-1000'
+                : 'pointer-events-none absolute inset-x-0 bottom-0 opacity-0 duration-500'
             "
           >
             <h3 class="text-[clamp(1.5rem,1.15rem+1.4vw,2.25rem)]">

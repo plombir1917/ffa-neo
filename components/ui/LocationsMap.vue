@@ -1,23 +1,25 @@
 <script setup lang="ts">
 /**
- * Чёрно-белая карта площадок: выбор адреса и его описание живут прямо на карте,
+ * Тёмная карта площадок: выбор адреса и его описание живут прямо на карте,
  * отдельного списка карточек рядом нет.
  *
- * Подложка — стандартные тайлы OpenStreetMap, ЧБ из них делает `filter: grayscale(1)`.
- * Фильтр висит только на слое тайлов (`.leaflet-tile-pane`), а не на всей карте, —
- * иначе он обесцветил бы и метки: CSS-фильтр родителя ребёнку не отменить.
+ * Подложка — векторные тайлы OpenFreeMap (стиль `dark`). Ключей и регистрации
+ * сервис не требует. Вектор здесь не роскошь: растровые тайлы OSM на экранах
+ * с плотностью выше единицы приходится либо мылить, либо (через `detectRetina`)
+ * подставлять тайлы следующего масштаба и рисовать их вдвое мельче — и тогда
+ * подписи улиц становятся нечитаемо мелкими. Вектор рисуется под плотность
+ * экрана и позволяет просто задать размер шрифта.
  *
- * Готовые серые подложки (CARTO Positron, Stadia) с 2024 года просят ключ API и без
- * него отдают тайлы с надписью «API KEY REQUIRED» — причём с кодом 200, так что
- * проверять их нужно глазами, а не статусом ответа.
+ * Готовые растровые серые подложки (CARTO Positron, Stadia) с 2024 года просят
+ * ключ API и без него отдают тайлы с надписью «API KEY REQUIRED» — причём
+ * с кодом 200, так что проверять их нужно глазами, а не статусом ответа.
  *
- * Leaflet грузится динамическим импортом: на модульном уровне он трогает `window`
- * и на SSR ломает рендер. Импорт запускается сразу в onMounted, а не по скроллу, —
- * пока крутится трёхсекундный лоадер, карта успевает подтянуть тайлы, и к секции
- * пользователь приезжает уже на готовое.
+ * MapLibre грузится динамическим импортом и только когда секция подходит
+ * к экрану: библиотека весит заметно больше остального сайта, и тянуть её
+ * ради посетителя, который до площадок не долистал, незачем.
  */
-import 'leaflet/dist/leaflet.css';
-import type { Map as LeafletMap, Marker } from 'leaflet';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import type { Location } from '~/data/site';
 
 const props = defineProps<{ locations: readonly Location[] }>();
@@ -25,140 +27,222 @@ const props = defineProps<{ locations: readonly Location[] }>();
 /** Масштаб, на котором видно дом и подходы к нему. */
 const ZOOM = 16;
 
+/** Стиль подложки. Тёмный, чтобы карта продолжала фон секции, а не спорила с ним. */
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+
+/**
+ * Во сколько раз увеличить подписи на карте. В исходном стиле они рассчитаны
+ * на карту во весь экран; в виджете на треть страницы 10 пикселей читаются с трудом.
+ */
+const LABEL_SCALE = 1.45;
+
+/** Подписи в исходном стиле почти сливаются с фоном — вытягиваем в читаемый серый. */
+const LABEL_COLOR = '#d2cee0';
+const LABEL_HALO = 'rgba(8,7,14,0.92)';
+
+/**
+ * Правки палитры поверх стиля.
+ *
+ * Исходный «dark» — почти чёрный и нейтральный: улицы тонут в фоне, а сам фон
+ * холоднее нашего тёмного. Здесь перечислены только те слои, которые видно на
+ * масштабе двора. Если стиль когда-нибудь переименует слой, правка молча
+ * пропустится — карта останется в исходной палитре, но не сломается.
+ */
+const PALETTE: [layer: string, property: string, value: string][] = [
+  // тот же цвет, что у фона секции, — карта продолжает её, а не лежит плашкой
+  ['background', 'background-color', '#12101a'],
+  ['water', 'fill-color', '#191a2e'],
+  ['waterway', 'line-color', '#191a2e'],
+  ['landuse_residential', 'fill-color', '#17151f'],
+  ['landuse_park', 'fill-color', '#171b1c'],
+  ['landcover_wood', 'fill-color', '#171b1c'],
+  ['building', 'fill-color', '#1d1a29'],
+  ['highway_path', 'line-color', '#2a2736'],
+  ['highway_minor', 'line-color', '#33303f'],
+  ['highway_major_inner', 'line-color', '#474357'],
+  ['highway_major_subtle', 'line-color', '#3b3749'],
+  ['highway_motorway_subtle', 'line-color', '#454154'],
+  ['railway', 'line-color', '#2e2b3a'],
+  ['railway_minor', 'line-color', '#2e2b3a'],
+  ['railway_transit', 'line-color', '#2e2b3a'],
+];
+
 const canvas = ref<HTMLDivElement>();
 const info = ref<HTMLDivElement>();
 const ready = ref(false);
 const active = ref(0);
-/** Текст подсказки о жестах; пустая строка — подсказка скрыта. */
-const gestureHint = ref('');
 
-let map: LeafletMap | null = null;
+let map: MapLibreMap | null = null;
 let markers: Marker[] = [];
-let hintTimer: ReturnType<typeof setTimeout> | undefined;
 let reduceMotion = false;
 
-function showHint(text: string) {
-  gestureHint.value = text;
-  clearTimeout(hintTimer);
-  hintTimer = setTimeout(() => (gestureHint.value = ''), 2200);
+/** В данных координаты лежат как [широта, долгота], в MapLibre — наоборот. */
+function lngLat(coords: [number, number]): [number, number] {
+  return [coords[1], coords[0]];
 }
 
 /** Метки — обычный DOM, поэтому состояние переключаем классами, а не пересозданием. */
 function syncMarkers() {
   markers.forEach((marker, i) => {
-    marker.getElement()?.classList.toggle('is-active', i === active.value);
+    const el = marker.getElement();
+    el.classList.toggle('is-active', i === active.value);
     // Активная метка должна лежать поверх соседних, а не по порядку широты.
-    marker.setZIndexOffset(i === active.value ? 1000 : 0);
+    el.style.zIndex = i === active.value ? '2' : '1';
   });
 }
 
 /**
- * Центр карты для выбранной площадки.
+ * Сдвиг камеры для выбранной площадки.
  *
  * На узком экране описание занимает низ карты почти во всю ширину — метка ровно
- * по центру оказалась бы прямо под текстом. Поэтому центр опускаем на половину
+ * по центру оказалась бы прямо под текстом. Поэтому цель поднимаем на половину
  * высоты блока: метка всплывает в середину оставшейся полосы. Когда описание
  * узкое и текст стоит сбоку (десктоп), поправка не нужна.
  */
-function centerFor(coords: [number, number]) {
-  if (!map || !info.value) return coords;
+function offset(): [number, number] {
+  if (!map || !info.value) return [0, 0];
   const rect = info.value.getBoundingClientRect();
-  if (rect.width < map.getSize().x * 0.6) return coords;
-  return map.unproject(map.project(coords, ZOOM).add([0, rect.height / 2]), ZOOM);
+  if (rect.width < map.getContainer().clientWidth * 0.6) return [0, 0];
+  return [0, -Math.round(rect.height / 2)];
 }
 
-onMounted(async () => {
-  const L = (await import('leaflet')).default;
+/**
+ * Мгновенный переход — тот же easeTo с нулевой длительностью, а не jumpTo:
+ * jumpTo молча игнорирует offset, и первая метка на телефоне оказывалась бы
+ * ровно под описанием.
+ */
+function focusActive(animate = true) {
+  const target = props.locations[active.value];
+  if (!map || !target) return;
+  const camera = {
+    center: lngLat(target.coords),
+    zoom: ZOOM,
+    offset: offset(),
+  };
+  if (animate && !reduceMotion) map.flyTo({ ...camera, duration: 900 });
+  else map.easeTo({ ...camera, duration: 0 });
+}
+
+/**
+ * Подписи из стиля идут на двух языках сразу («Moskovskaya ulitsa Московская
+ * улица»), мелким кеглем и почти в цвет фона. Оставляем русское название,
+ * увеличиваем шрифт и вытягиваем контраст.
+ */
+function tuneStyle(instance: MapLibreMap) {
+  for (const [layer, property, value] of PALETTE) {
+    if (instance.getLayer(layer)) instance.setPaintProperty(layer, property, value);
+  }
+
+  for (const layer of instance.getStyle().layers) {
+    if (layer.type !== 'symbol') continue;
+
+    const field = instance.getLayoutProperty(layer.id, 'text-field');
+    if (JSON.stringify(field ?? null).includes('name')) {
+      instance.setLayoutProperty(layer.id, 'text-field', [
+        'coalesce',
+        ['get', 'name:ru'],
+        ['get', 'name'],
+      ]);
+      instance.setPaintProperty(layer.id, 'text-color', LABEL_COLOR);
+      instance.setPaintProperty(layer.id, 'text-halo-color', LABEL_HALO);
+      instance.setPaintProperty(layer.id, 'text-halo-width', 1.2);
+    }
+
+    // Размер бывает числом или выражением от масштаба — множитель годится
+    // для обоих. Устаревшую запись через `stops` стиль не использует, и на
+    // всякий случай мы её просто не трогаем.
+    const size = instance.getLayoutProperty(layer.id, 'text-size');
+    if (typeof size === 'number') {
+      instance.setLayoutProperty(layer.id, 'text-size', size * LABEL_SCALE);
+    } else if (Array.isArray(size)) {
+      instance.setLayoutProperty(layer.id, 'text-size', [
+        '*',
+        LABEL_SCALE,
+        size,
+      ]);
+    }
+  }
+}
+
+async function init() {
+  const { Map: MapLibre, Marker: MapMarker } = await import('maplibre-gl');
   if (!canvas.value) return;
 
   reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // На тач-устройствах карта не должна перехватывать вертикальный скролл страницы:
-  // одним пальцем лист скроллится мимо карты, двумя — карта двигается (см. ниже).
-  const touch = matchMedia('(hover: none)').matches;
 
-  map = L.map(canvas.value, {
-    center: props.locations[active.value]!.coords,
+  map = new MapLibre({
+    container: canvas.value,
+    style: STYLE_URL,
+    center: lngLat(props.locations[active.value]!.coords),
     zoom: ZOOM,
-    zoomControl: false,
-    attributionControl: false, // копирайт выводим строкой в панели описания
-    scrollWheelZoom: false, // включится по клику: иначе колесо «съедает» скролл страницы
-    dragging: !touch,
+    attributionControl: false, // копирайт выводим строкой в углу карты
+    dragRotate: false,
+    // Колесо и один палец листают страницу, карта двигается по Ctrl и двумя
+    // пальцами: иначе виджет перехватывает скролл на полстраницы.
+    cooperativeGestures: true,
+    locale: {
+      'CooperativeGesturesHandler.WindowsHelpText':
+        'Ctrl + колесо, чтобы приблизить карту',
+      'CooperativeGesturesHandler.MacHelpText':
+        '⌘ + колесо, чтобы приблизить карту',
+      'CooperativeGesturesHandler.MobileHelpText':
+        'Двумя пальцами, чтобы подвинуть карту',
+    },
   });
-
-  // Тайлов @2x у OSM нет, поэтому чёткость на ретине даёт detectRetina: Leaflet
-  // берёт вчетверо больше тайлов следующего масштаба и рисует их вдвое мельче.
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    detectRetina: true,
-  }).addTo(map);
+  map.touchZoomRotate.disableRotation();
 
   markers = props.locations.map((location, i) => {
-    const icon = L.divIcon({
-      className: 'neo-pin',
-      html: '<span class="neo-pin__ring"></span><span class="neo-pin__dot"></span>',
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
-    });
-    const marker = L.marker(location.coords, {
-      icon,
-      title: location.name,
-      keyboard: false,
-      riseOnHover: true,
-    }).addTo(map!);
-    marker.on('click', () => (active.value = i));
-    return marker;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'neo-pin';
+    // Метки не попадают ни в фокус, ни в озвучку: то же самое делает
+    // переключатель над картой, и список площадок не читается дважды.
+    el.tabIndex = -1;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<span class="neo-pin__ring"></span><span class="neo-pin__core"></span>';
+    el.addEventListener('click', () => (active.value = i));
+    return new MapMarker({ element: el, anchor: 'center' })
+      .setLngLat(lngLat(location.coords))
+      .addTo(map!);
   });
   syncMarkers();
-  map.setView(centerFor(props.locations[active.value]!.coords), ZOOM);
-  map.on('resize', () =>
-    map?.setView(centerFor(props.locations[active.value]!.coords), ZOOM),
-  );
 
-  map.on('click', () => {
-    map?.scrollWheelZoom.enable();
-    gestureHint.value = '';
+  map.on('load', () => {
+    tuneStyle(map!);
+    focusActive(false);
   });
-  map.on('mouseout', () => map?.scrollWheelZoom.disable());
 
-  canvas.value.addEventListener(
-    'wheel',
-    () => {
-      if (!map?.scrollWheelZoom.enabled())
-        showHint('Нажмите на карту, чтобы приближать колёсиком');
+  // Заглушку убираем не по `load` (это всего лишь «стиль разобран»), а по первому
+  // `idle`: к нему тайлы вокруг метки уже отрисованы. Иначе на секунду-другую
+  // видно пустую заливку вместо карты.
+  map.once('idle', () => (ready.value = true));
+  map.on('resize', () => focusActive(false));
+}
+
+onMounted(() => {
+  if (!canvas.value) return;
+
+  // Секция далеко внизу страницы: библиотеку и тайлы начинаем тянуть, только
+  // когда до неё остаётся экран прокрутки.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      init();
     },
-    { passive: true },
+    { rootMargin: '600px' },
   );
-
-  if (touch) {
-    canvas.value.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.touches.length > 1) {
-          map?.dragging.enable();
-          gestureHint.value = '';
-        } else showHint('Двумя пальцами, чтобы подвинуть карту');
-      },
-      { passive: true },
-    );
-    canvas.value.addEventListener('touchend', (e) => {
-      if (e.touches.length === 0) map?.dragging.disable();
-    });
-  }
-
-  ready.value = true;
+  observer.observe(canvas.value);
+  onBeforeUnmount(() => observer.disconnect());
 });
 
-watch(active, (i) => {
+watch(active, () => {
   syncMarkers();
-  const target = props.locations[i];
-  if (!map || !target) return;
-  const center = centerFor(target.coords);
-  if (reduceMotion) map.setView(center, ZOOM);
-  else map.flyTo(center, ZOOM, { duration: 0.9 });
+  focusActive();
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(hintTimer);
   map?.remove();
   map = null;
   markers = [];
@@ -167,16 +251,22 @@ onBeforeUnmount(() => {
 
 <template>
   <!--
-    isolate обязателен: Leaflet раскладывает свои панели по z-index вплоть до 700,
+    isolate обязателен: MapLibre раскладывает свои слои и метки по z-index,
     и без отдельного контекста наложения карта всплывала бы над фиксированной
     шапкой (z-50). Внутри контекста те же z-index остаются локальными.
   -->
   <div
-    class="neo-map relative isolate min-h-[38rem] overflow-hidden border border-ink/12 bg-paper-2 shadow-[0_30px_70px_-50px_rgba(18,16,26,0.75)] sm:min-h-[38rem] lg:min-h-[42rem]"
+    class="neo-map relative isolate h-[32rem] overflow-hidden border-y border-white/10 bg-ink sm:h-[36rem] lg:h-[44rem]"
   >
-    <div ref="canvas" class="absolute inset-0" aria-hidden="true" />
+    <!--
+      Контейнер карты — обычный блок во всю высоту виджета, а не absolute:
+      MapLibre вешает на него свой класс с `position: relative`, тот перебивает
+      абсолютное позиционирование, блок схлопывается по содержимому, и карта
+      остаётся высотой в дефолтные 300 пикселей канваса.
+    -->
+    <div ref="canvas" class="h-full w-full" aria-hidden="true" />
 
-    <!-- Пока Leaflet грузится, вместо белой дыры — спокойная заглушка. -->
+    <!-- Пока карта грузится, вместо чёрной дыры — спокойная заглушка. -->
     <Transition
       enter-active-class="transition-opacity duration-500"
       leave-active-class="transition-opacity duration-500"
@@ -185,49 +275,40 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="!ready"
-        class="pointer-events-none absolute inset-0 grid place-items-center bg-paper-2"
+        class="pointer-events-none absolute inset-0 z-[3] grid place-items-center bg-ink"
       >
-        <span
-          class="text-xs font-bold uppercase tracking-[0.16em] text-ink-muted"
+        <span class="text-xs font-bold uppercase tracking-[0.16em] text-white/45"
           >Загружаем карту…</span
         >
       </div>
     </Transition>
 
     <!--
-      Мягкая подложка вместо карточки: текст лежит прямо на тайлах, а читаемость
-      даёт растушёванный белый.
-
-      z-index 500 — между слоем тайлов (200) и слоем меток (600) у Leaflet:
-      подложка обязана гасить карту, но не сами метки, иначе активный кружок
-      выцветает вместе с подложкой.
-
-      На широком экране весь текст стоит слева, поэтому хватает одного градиента
-      от левого края. На узком он занимает верх и низ — там две горизонтальные
-      полосы, иначе засветка легла бы на всю карту целиком.
+      Мягкая подложка вместо карточки: текст лежит прямо на карте, а читаемость
+      даёт растушёванная темнота. На широком экране весь текст стоит слева,
+      поэтому хватает одного градиента от левого края; на узком он занимает верх
+      и низ — там две горизонтальные полосы.
     -->
-    <div class="pointer-events-none absolute inset-0 z-[500]" aria-hidden="true">
+    <div class="pointer-events-none absolute inset-0 z-[4]" aria-hidden="true">
       <div
-        class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/95 via-white/65 to-transparent sm:hidden"
+        class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/85 via-black/45 to-transparent sm:hidden"
       />
       <div
-        class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-white/95 via-white/65 to-transparent sm:hidden"
+        class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/90 via-black/50 to-transparent sm:hidden"
       />
       <div
-        class="absolute inset-y-0 left-0 hidden w-[38rem] bg-gradient-to-r from-white/90 via-white/55 to-transparent sm:block"
+        class="absolute inset-y-0 left-0 hidden w-[42rem] bg-gradient-to-r from-black/85 via-black/45 to-transparent sm:block"
       />
     </div>
 
     <!--
       Слой содержимого. Общая обёртка не ловит указатель, чтобы карта под ней
       оставалась перетаскиваемой; клики принимают только кнопки и ссылки.
-      z-index больше 700: столько занимают собственные панели Leaflet. Наружу
-      эти числа не протекают — их держит isolate на корневом элементе.
     -->
     <div
-      class="pointer-events-none absolute inset-0 z-[800] flex flex-col justify-between gap-6 p-5 sm:p-7"
+      class="pointer-events-none absolute inset-0 z-[5] flex flex-col justify-between gap-6 pb-24 pt-6 sm:py-8"
     >
-      <div class="flex items-start justify-between gap-4">
+      <div class="container-neo flex items-start justify-between gap-4">
         <!-- Переключатель площадок — строка ссылок, а не панель поверх карты. -->
         <div
           class="pointer-events-auto flex flex-wrap items-center gap-x-5 gap-y-2 pr-2"
@@ -238,16 +319,14 @@ onBeforeUnmount(() => {
             v-for="(location, i) in locations"
             :key="location.id"
             type="button"
-            class="neo-map__text relative pb-1 text-[0.6875rem] font-bold uppercase tracking-[0.1em] transition-colors outline-none focus-visible:text-neo-600"
-            :class="
-              i === active ? 'text-neo-600' : 'text-ink-soft hover:text-ink'
-            "
+            class="neo-map__text relative pb-1 text-[0.6875rem] font-bold uppercase tracking-[0.1em] transition-colors outline-none focus-visible:text-neo-200"
+            :class="i === active ? 'text-neo-200' : 'text-white/50 hover:text-white'"
             :aria-pressed="i === active"
             @click="active = i"
           >
             {{ location.short }}
             <span
-              class="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-neo-600 transition-transform duration-300 ease-[var(--ease-quint)]"
+              class="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-neo-200 transition-transform duration-300 ease-[var(--ease-quint)]"
               :class="i === active ? 'scale-x-100' : 'scale-x-0'"
               aria-hidden="true"
             />
@@ -255,20 +334,20 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          class="pointer-events-auto flex flex-col bg-white/85 shadow-[0_6px_20px_-10px_rgba(18,16,26,0.6)] backdrop-blur"
+          class="pointer-events-auto flex flex-col border border-white/15 bg-black/50 backdrop-blur"
         >
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center text-lg leading-none text-ink transition-colors hover:text-neo-600"
+            class="grid h-9 w-9 place-items-center text-lg leading-none text-white transition-colors hover:text-neo-200"
             aria-label="Приблизить"
             @click="map?.zoomIn()"
           >
             +
           </button>
-          <span class="mx-2 h-px bg-ink/12" />
+          <span class="mx-2 h-px bg-white/15" />
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center text-lg leading-none text-ink transition-colors hover:text-neo-600"
+            class="grid h-9 w-9 place-items-center text-lg leading-none text-white transition-colors hover:text-neo-200"
             aria-label="Отдалить"
             @click="map?.zoomOut()"
           >
@@ -277,7 +356,15 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div class="flex items-end justify-between gap-4">
+      <!--
+        На узком экране копирайт уходит под описание отдельной строкой: в одной
+        строке он не помещается рядом с адресом и уезжает за край карты.
+        Нижний отступ слоя оставляет место под липкую панель «Позвонить /
+        Записаться» — иначе она накрывает ссылку на маршрут.
+      -->
+      <div
+        class="container-neo flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4"
+      >
         <!--
           В разметке лежат все три описания, а не только выбранное: так адреса
           остаются в HTML для поиска, и переключение получается плавным — неактивные
@@ -288,7 +375,7 @@ onBeforeUnmount(() => {
           а лежат скрытые блоки ровно поверх активного — иначе клик всегда
           доставался бы последнему в разметке, и маршрут открывался один и тот же.
         -->
-        <div ref="info" class="relative max-w-[26rem]">
+        <div ref="info" class="relative max-w-[28rem]">
           <div
             v-for="(location, i) in locations"
             :key="location.id"
@@ -303,8 +390,10 @@ onBeforeUnmount(() => {
             <h3 class="text-[clamp(1.5rem,1.2rem+1vw,2rem)]">
               {{ location.name }}
             </h3>
-            <p class="mt-1.5 font-semibold">{{ location.address }}</p>
-            <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-soft">
+            <p class="mt-1.5 font-semibold text-white/85">
+              {{ location.address }}
+            </p>
+            <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-white/65">
               {{ location.note }}
             </p>
 
@@ -312,10 +401,8 @@ onBeforeUnmount(() => {
               :href="location.mapLink"
               target="_blank"
               rel="noopener"
-              class="mt-4 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-neo-600 transition-colors hover:text-neo-500"
-              :class="
-                i === active ? 'pointer-events-auto' : 'pointer-events-none'
-              "
+              class="mt-4 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-neo-200 transition-colors hover:text-white"
+              :class="i === active ? 'pointer-events-auto' : 'pointer-events-none'"
               :tabindex="i === active ? undefined : -1"
             >
               Маршрут в Яндекс.Картах
@@ -333,9 +420,17 @@ onBeforeUnmount(() => {
         </div>
 
         <p
-          class="neo-map__text shrink-0 text-[0.5625rem] leading-tight text-ink-muted"
+          class="neo-map__text text-[0.5625rem] leading-tight text-white/40 sm:shrink-0 sm:text-right"
         >
           ©
+          <a
+            href="https://openfreemap.org/"
+            target="_blank"
+            rel="noopener nofollow"
+            class="pointer-events-auto underline underline-offset-2"
+            >OpenFreeMap</a
+          >
+          <span class="hidden sm:inline"> · © OpenMapTiles</span> ·
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
@@ -346,81 +441,70 @@ onBeforeUnmount(() => {
         </p>
       </div>
     </div>
-
-    <Transition
-      enter-active-class="transition duration-200"
-      leave-active-class="transition duration-300"
-      enter-from-class="opacity-0 translate-y-1"
-      leave-to-class="opacity-0"
-    >
-      <p
-        v-if="gestureHint"
-        class="pointer-events-none absolute inset-x-0 top-1/3 z-[820] mx-auto w-fit bg-ink/85 px-4 py-2 text-center text-xs font-semibold text-white backdrop-blur"
-      >
-        {{ gestureHint }}
-      </p>
-    </Transition>
   </div>
 </template>
 
 <style>
-/* Текст лежит прямо на тайлах: белая тень страхует те места, где под ним
-   оказывается тёмный квартал, и не выглядит подложкой. */
+/* Текст лежит прямо на карте: тёмная тень страхует те места, где под ним
+   оказывается светлая улица, и не выглядит подложкой. */
 .neo-map__text {
   text-shadow:
-    0 1px 2px rgb(255 255 255 / 0.95),
-    0 0 12px rgb(255 255 255 / 0.7);
+    0 1px 2px rgb(0 0 0 / 0.9),
+    0 0 14px rgb(0 0 0 / 0.75);
 }
 
-/* Стили меток не могут быть scoped: Leaflet вставляет их в свои панели,
+/* Стили меток не могут быть scoped: MapLibre вставляет их в свой контейнер,
    вне поддерева компонента. Поэтому имена классов с префиксом neo-. */
-.neo-map .leaflet-container {
-  background: var(--color-paper-2);
+.neo-map .maplibregl-map {
   font-family: inherit;
 }
 
-/* Чистое ЧБ — только для подложки, метки и наши панели остаются цветными.
-   Контраст добавлен намеренно: после обесцвечивания палитра OSM сплющивается
-   в почти одинаковые светло-серые, и дома с дорогами перестают читаться. */
-.neo-map .leaflet-tile-pane {
-  filter: grayscale(1) contrast(1.12);
+.neo-map .maplibregl-cooperative-gesture-screen {
+  font-family: inherit;
+  font-weight: 600;
 }
 
 .neo-pin {
   display: grid;
   place-items: center;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
 }
 
-.neo-pin__dot {
+.neo-pin__core {
   grid-area: 1 / 1;
-  width: 26px;
-  height: 26px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: var(--color-ink);
+  background: #fff;
   box-shadow:
-    0 0 0 3px #fff,
-    0 6px 16px -6px rgb(18 16 26 / 0.75);
+    0 0 0 3px rgb(0 0 0 / 0.55),
+    0 6px 16px -6px rgb(0 0 0 / 0.9);
   transition:
     background-color 0.25s var(--ease-quint),
     transform 0.25s var(--ease-quint);
 }
 
-.neo-pin:hover .neo-pin__dot {
+.neo-pin:hover .neo-pin__core {
   transform: scale(1.12);
 }
 
-.neo-pin.is-active .neo-pin__dot {
-  background: var(--color-neo-600);
-  transform: scale(1.18);
+.neo-pin.is-active .neo-pin__core {
+  background: var(--color-neo-300);
+  transform: scale(1.25);
 }
 
 /* Пульс только у активной метки: постоянная анимация трёх колец рябит в глазах. */
 .neo-pin__ring {
   grid-area: 1 / 1;
-  width: 26px;
-  height: 26px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  border: 2px solid var(--color-neo-600);
+  border: 2px solid var(--color-neo-300);
   opacity: 0;
 }
 

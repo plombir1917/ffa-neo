@@ -3,19 +3,20 @@ import { advantages } from '~/data/advantages';
 </script>
 
 <template>
+  <!--
+    Секция — сплошное тёмное полотно во всю ширину: виджет не «карточка на белом»,
+    а сам фон секции. Внутренние отступы задаёт сам виджет, потому что поле должно
+    доходить до краёв экрана, а текст — стоять по сетке сайта.
+  -->
   <section
     id="advantages"
-    class="py-20 md:py-28"
+    class="on-dark relative bg-neo-950"
     aria-labelledby="advantages-title"
   >
-    <div class="container-neo">
-      <h2 id="advantages-title" v-reveal class="section-title max-w-[13ch]">
-        Почему сюда возвращаются
-      </h2>
-
-      <div v-reveal="80" class="mt-12">
-        <ReasonsBoard :items="advantages" />
-      </div>
-    </div>
+    <ReasonsBoard
+      :items="advantages"
+      title="Почему сюда возвращаются"
+      title-id="advantages-title"
+    />
   </section>
 </template>

@@ -223,7 +223,7 @@ useEventListener('resize', measure);
         точки не оказывались под текстом.
       -->
       <div
-        class="absolute inset-0 px-6 pb-[17rem] pt-[6rem] sm:pb-[14rem] lg:px-12 lg:pb-[11rem] lg:pt-[8rem]"
+        class="absolute inset-0 px-6 pb-[17rem] pt-[11rem] sm:pb-[14rem] sm:pt-[7rem] lg:px-12 lg:pb-[11rem] lg:pt-[8rem]"
       >
         <div ref="field" class="relative h-full w-full">
           <!--
@@ -335,6 +335,21 @@ useEventListener('resize', measure);
             </span>
           </button>
         </div>
+      </div>
+
+      <!--
+        Растушёванная темнота под текстом. На узком экране заголовок и описание
+        ложатся прямо на разметку поля, и линии режут буквы; полосы сверху и снизу
+        гасят поле ровно там, где стоит текст. На широком экране текст стоит на
+        свободных полях по краям, и подложка не нужна.
+      -->
+      <div class="pointer-events-none absolute inset-0 sm:hidden" aria-hidden="true">
+        <div
+          class="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-neo-950 via-neo-950/80 to-transparent"
+        />
+        <div
+          class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-neo-950 via-neo-950/80 to-transparent"
+        />
       </div>
 
       <!--

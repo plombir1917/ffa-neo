@@ -37,8 +37,8 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const LABEL_SCALE = 1.45;
 
 /** Подписи в исходном стиле почти сливаются с фоном — вытягиваем в читаемый серый. */
-const LABEL_COLOR = '#ded9ea';
-const LABEL_HALO = 'rgba(18,7,36,0.9)';
+const LABEL_COLOR = '#efecf7';
+const LABEL_HALO = 'rgba(16,5,32,0.92)';
 
 /**
  * Правки палитры поверх стиля.
@@ -51,22 +51,24 @@ const LABEL_HALO = 'rgba(18,7,36,0.9)';
  * молча пропустится — карта останется в исходной палитре, но не сломается.
  */
 const PALETTE: [layer: string, property: string, value: string][] = [
-  // тот же цвет, что у фона секции, — карта продолжает её, а не лежит плашкой
-  ['background', 'background-color', '#210d3f'],
-  ['water', 'fill-color', '#2a1a55'],
-  ['waterway', 'line-color', '#2a1a55'],
-  ['landuse_residential', 'fill-color', '#281247'],
-  ['landuse_park', 'fill-color', '#251a45'],
-  ['landcover_wood', 'fill-color', '#251a45'],
-  ['building', 'fill-color', '#301a58'],
-  ['highway_path', 'line-color', '#402d66'],
-  ['highway_minor', 'line-color', '#4e3878'],
-  ['highway_major_inner', 'line-color', '#6a5594'],
-  ['highway_major_subtle', 'line-color', '#5a4482'],
-  ['highway_motorway_subtle', 'line-color', '#6a5594'],
-  ['railway', 'line-color', '#43306b'],
-  ['railway_minor', 'line-color', '#43306b'],
-  ['railway_transit', 'line-color', '#43306b'],
+  // Подложка чуть темнее фона секции, а всё, что на ней нарисовано, — заметно
+  // светлее: иначе улицы и кварталы сливаются с фоном и карта читается как
+  // пустая заливка.
+  ['background', 'background-color', '#1d0b38'],
+  ['water', 'fill-color', '#33207a'],
+  ['waterway', 'line-color', '#33207a'],
+  ['landuse_residential', 'fill-color', '#2a1450'],
+  ['landuse_park', 'fill-color', '#2a2258'],
+  ['landcover_wood', 'fill-color', '#2a2258'],
+  ['building', 'fill-color', '#3d2478'],
+  ['highway_path', 'line-color', '#55407f'],
+  ['highway_minor', 'line-color', '#6f53a6'],
+  ['highway_major_inner', 'line-color', '#9179cc'],
+  ['highway_major_subtle', 'line-color', '#7e63bc'],
+  ['highway_motorway_subtle', 'line-color', '#9179cc'],
+  ['railway', 'line-color', '#5b4489'],
+  ['railway_minor', 'line-color', '#5b4489'],
+  ['railway_transit', 'line-color', '#5b4489'],
 ];
 
 /**

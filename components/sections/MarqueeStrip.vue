@@ -23,21 +23,27 @@ const durationSec = computed(() => {
     >
       <!-- две одинаковые ленты подряд, чтобы цикл был бесшовным -->
       <div v-for="copy in 2" :key="copy" class="flex shrink-0 items-center">
+        <!--
+          Отступ по краям — половина промежутка до мяча: иначе между словом и
+          мячом получается один зазор, а между мячом и следующим словом — два
+          сложенных, и лента идёт рвано.
+
+          Мяч лежит в проекте (`public/images/ball.svg`, CC0 с Викисклада),
+          а не тянется из интернета: лента — часть первого экрана.
+        -->
         <span
           v-for="(word, i) in words"
           :key="`${copy}-${i}`"
-          class="flex items-center gap-7 whitespace-nowrap px-7 text-lg font-extrabold uppercase tracking-[-0.01em] text-white md:text-xl"
+          class="flex items-center gap-7 whitespace-nowrap px-3.5 text-lg font-extrabold uppercase tracking-[-0.01em] text-white md:text-xl"
         >
           {{ word }}
-          <svg class="h-4 w-4 shrink-0 text-white/45" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6" />
-            <path
-              d="M12 6.5 15.5 9l-1.3 4h-4.4L8.5 9 12 6.5ZM12 2.5v4M4.5 8.5 8.5 9M19.5 8.5 15.5 9M9.8 13l-2.3 3.4M14.2 13l2.3 3.4"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <img
+            src="/images/ball.svg"
+            alt=""
+            width="20"
+            height="20"
+            class="h-5 w-5 shrink-0 opacity-90"
+          >
         </span>
       </div>
     </div>

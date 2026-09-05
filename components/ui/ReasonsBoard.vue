@@ -367,6 +367,11 @@ useEventListener('resize', measure);
           Описания лежат друг на друге: активное держит высоту, остальные выведены
           из потока и прозрачны. Текст всех причин остаётся в разметке для поиска,
           а переключение ничего не подгружает и не дёргает вёрстку.
+
+          Смена — только прозрачность, без сдвига: текст и так едет вместе со
+          страницей, и любое собственное движение читается как рывок. Уходящее
+          описание гаснет быстро, приходящее проявляется медленнее и с задержкой,
+          поэтому в середине перехода они не накладываются друг на друга.
         -->
         <div class="container-neo relative min-h-[9.5rem] sm:min-h-[8rem]">
           <div
@@ -376,11 +381,11 @@ useEventListener('resize', measure);
             role="tabpanel"
             :aria-labelledby="`reason-tab-${i}`"
             :aria-hidden="active !== i"
-            class="transition-all duration-500 ease-[var(--ease-quint)]"
+            class="transition-opacity ease-out"
             :class="
               active === i
-                ? 'relative translate-y-0 opacity-100'
-                : 'pointer-events-none absolute inset-x-0 bottom-0 translate-y-3 opacity-0'
+                ? 'relative opacity-100 delay-200 duration-700'
+                : 'pointer-events-none absolute inset-x-0 bottom-0 opacity-0 duration-200'
             "
           >
             <h3 class="text-[clamp(1.5rem,1.15rem+1.4vw,2.25rem)]">

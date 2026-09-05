@@ -3,7 +3,7 @@
  * Тёмная карта площадок: выбор адреса и его описание живут прямо на карте,
  * отдельного списка карточек рядом нет.
  *
- * Подложка — векторные тайлы OpenFreeMap (стиль `dark`). Ключей и регистрации
+ * Подложка — векторные тайлы OpenFreeMap (стиль `bright`). Ключей и регистрации
  * сервис не требует. Вектор здесь не роскошь: растровые тайлы OSM на экранах
  * с плотностью выше единицы приходится либо мылить, либо (через `detectRetina`)
  * подставлять тайлы следующего масштаба и рисовать их вдвое мельче — и тогда
@@ -28,21 +28,18 @@ const props = defineProps<{ locations: readonly Location[] }>();
 const ZOOM = 16;
 
 /**
- * Стиль подложки. У OpenFreeMap их четыре: `dark`, `positron` (светло-серый),
- * `liberty` и `bright` (обычные цветные карты). Светлый стиль потребует и другого
- * текста поверх карты: сейчас переключатель и описание белые.
+ * Стиль подложки. У OpenFreeMap их четыре: `bright`, `liberty` (обычные цветные
+ * карты), `positron` (светло-серый) и `dark`. Стиль светлый, поэтому текст поверх
+ * карты — тёмный, хотя секция вокруг тёмная.
  */
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/bright';
 
 /**
- * Во сколько раз увеличить подписи на карте. В исходном стиле они рассчитаны
- * на карту во весь экран; в виджете на треть страницы 10 пикселей читаются с трудом.
+ * Во сколько раз увеличить подписи на карте. Стиль рассчитан на карту во весь
+ * экран, в виджете подписи мелковаты — но и перебарщивать нельзя: крупные
+ * названия улиц начинают спорить с текстом поверх карты.
  */
-const LABEL_SCALE = 1.45;
-
-/** Подписи в исходном стиле почти сливаются с фоном — вытягиваем в читаемый серый. */
-const LABEL_COLOR = '#efecf7';
-const LABEL_HALO = 'rgba(16,5,32,0.92)';
+const LABEL_SCALE = 1.1;
 
 /**
  * Размер подписи, умноженный на LABEL_SCALE.
@@ -127,13 +124,21 @@ function focusActive(animate = true) {
 
 /**
  * Подписи из стиля идут на двух языках сразу («Moskovskaya ulitsa Московская
- * улица»), мелким кеглем и почти в цвет фона. Оставляем русское название,
- * увеличиваем шрифт и вытягиваем контраст. Цвета самой карты не трогаем —
+ * улица») и чуть мельче, чем нужно в виджете. Оставляем русское название,
+ * слегка увеличиваем кегль и убираем значки заведений. Цвета не трогаем —
  * стиль остаётся таким, каким его отдаёт OpenFreeMap.
  */
 function tuneLabels(instance: MapLibreMap) {
   for (const layer of instance.getStyle().layers) {
     if (layer.type !== 'symbol') continue;
+
+    // Значки заведений (кафе, парковки, банкоматы) в виджете только мешают:
+    // человек ищет здесь одну точку, а поверх карты лежит текст. Улицы, дома
+    // и названия районов остаются.
+    if (layer.id.startsWith('poi')) {
+      instance.setLayoutProperty(layer.id, 'visibility', 'none');
+      continue;
+    }
 
     const field = instance.getLayoutProperty(layer.id, 'text-field');
     if (JSON.stringify(field ?? null).includes('name')) {
@@ -142,9 +147,6 @@ function tuneLabels(instance: MapLibreMap) {
         ['get', 'name:ru'],
         ['get', 'name'],
       ]);
-      instance.setPaintProperty(layer.id, 'text-color', LABEL_COLOR);
-      instance.setPaintProperty(layer.id, 'text-halo-color', LABEL_HALO);
-      instance.setPaintProperty(layer.id, 'text-halo-width', 1.2);
     }
 
     const size = scaledTextSize(
@@ -246,7 +248,7 @@ onBeforeUnmount(() => {
     шапкой (z-50). Внутри контекста те же z-index остаются локальными.
   -->
   <div
-    class="neo-map relative isolate h-[32rem] overflow-hidden border-y border-white/10 bg-neo-900 sm:h-[36rem] lg:h-[44rem]"
+    class="neo-map relative isolate h-[32rem] overflow-hidden border-y border-ink/10 bg-paper-2 text-ink sm:h-[36rem] lg:h-[44rem]"
   >
     <!--
       Контейнер карты — обычный блок во всю высоту виджета, а не absolute:
@@ -265,9 +267,9 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="!ready"
-        class="pointer-events-none absolute inset-0 z-[3] grid place-items-center bg-neo-900"
+        class="pointer-events-none absolute inset-0 z-[3] grid place-items-center bg-paper-2"
       >
-        <span class="text-xs font-bold uppercase tracking-[0.16em] text-white/45"
+        <span class="text-xs font-bold uppercase tracking-[0.16em] text-ink-muted"
           >Загружаем карту…</span
         >
       </div>
@@ -281,13 +283,13 @@ onBeforeUnmount(() => {
     -->
     <div class="pointer-events-none absolute inset-0 z-[4]" aria-hidden="true">
       <div
-        class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-neo-900 via-neo-900/55 to-transparent sm:hidden"
+        class="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-white from-15% via-white/75 to-transparent sm:hidden"
       />
       <div
-        class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-neo-900 via-neo-900/60 to-transparent sm:hidden"
+        class="absolute inset-x-0 bottom-0 h-[22rem] bg-gradient-to-t from-white from-30% via-white/75 to-transparent sm:hidden"
       />
       <div
-        class="absolute inset-y-0 left-0 hidden w-[42rem] bg-gradient-to-r from-neo-900 via-neo-900/55 to-transparent sm:block"
+        class="absolute inset-y-0 left-0 hidden w-[42rem] bg-gradient-to-r from-white from-10% via-white/70 to-transparent sm:block"
       />
     </div>
 
@@ -309,14 +311,16 @@ onBeforeUnmount(() => {
             v-for="(location, i) in locations"
             :key="location.id"
             type="button"
-            class="neo-map__text relative pb-1 text-[0.6875rem] font-bold uppercase tracking-[0.1em] transition-colors outline-none focus-visible:text-neo-200"
-            :class="i === active ? 'text-neo-200' : 'text-white/50 hover:text-white'"
+            class="neo-map__text relative pb-1 text-[0.6875rem] font-bold uppercase tracking-[0.1em] transition-colors outline-none focus-visible:text-neo-600"
+            :class="
+              i === active ? 'text-neo-600' : 'text-ink-soft hover:text-ink'
+            "
             :aria-pressed="i === active"
             @click="active = i"
           >
             {{ location.short }}
             <span
-              class="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-neo-200 transition-transform duration-300 ease-[var(--ease-quint)]"
+              class="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-neo-600 transition-transform duration-300 ease-[var(--ease-quint)]"
               :class="i === active ? 'scale-x-100' : 'scale-x-0'"
               aria-hidden="true"
             />
@@ -324,20 +328,20 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          class="pointer-events-auto flex flex-col border border-white/15 bg-black/50 backdrop-blur"
+          class="pointer-events-auto flex flex-col border border-ink/10 bg-white/85 backdrop-blur"
         >
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center text-lg leading-none text-white transition-colors hover:text-neo-200"
+            class="grid h-9 w-9 place-items-center text-lg leading-none text-ink transition-colors hover:text-neo-600"
             aria-label="Приблизить"
             @click="map?.zoomIn()"
           >
             +
           </button>
-          <span class="mx-2 h-px bg-white/15" />
+          <span class="mx-2 h-px bg-ink/12" />
           <button
             type="button"
-            class="grid h-9 w-9 place-items-center text-lg leading-none text-white transition-colors hover:text-neo-200"
+            class="grid h-9 w-9 place-items-center text-lg leading-none text-ink transition-colors hover:text-neo-600"
             aria-label="Отдалить"
             @click="map?.zoomOut()"
           >
@@ -380,10 +384,10 @@ onBeforeUnmount(() => {
             <h3 class="text-[clamp(1.5rem,1.2rem+1vw,2rem)]">
               {{ location.name }}
             </h3>
-            <p class="mt-1.5 font-semibold text-white/85">
+            <p class="mt-1.5 font-semibold text-ink">
               {{ location.address }}
             </p>
-            <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-white/65">
+            <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-soft">
               {{ location.note }}
             </p>
 
@@ -391,7 +395,7 @@ onBeforeUnmount(() => {
               :href="yandexMapLink(location)"
               target="_blank"
               rel="noopener"
-              class="mt-4 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-neo-200 transition-colors hover:text-white"
+              class="mt-4 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-neo-600 transition-colors hover:text-neo-500"
               :class="i === active ? 'pointer-events-auto' : 'pointer-events-none'"
               :tabindex="i === active ? undefined : -1"
             >
@@ -409,25 +413,22 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
+        <!--
+          Лицензии требуют назвать источник данных и тайлов. Держим это в одну
+          строку и с единственной ссылкой: угол карты — не место для списка
+          адресов.
+        -->
         <p
-          class="neo-map__text text-[0.5625rem] leading-tight text-white/40 sm:shrink-0 sm:text-right"
+          class="neo-map__text text-[0.625rem] leading-tight text-ink-muted sm:shrink-0 sm:text-right"
         >
           ©
-          <a
-            href="https://openfreemap.org/"
-            target="_blank"
-            rel="noopener nofollow"
-            class="pointer-events-auto underline underline-offset-2"
-            >OpenFreeMap</a
-          >
-          <span class="hidden sm:inline"> · © OpenMapTiles</span> ·
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
             rel="noopener nofollow"
             class="pointer-events-auto underline underline-offset-2"
             >OpenStreetMap</a
-          >
+          >, OpenFreeMap
         </p>
       </div>
     </div>
@@ -439,8 +440,8 @@ onBeforeUnmount(() => {
    оказывается светлая улица, и не выглядит подложкой. */
 .neo-map__text {
   text-shadow:
-    0 1px 2px rgb(0 0 0 / 0.9),
-    0 0 14px rgb(0 0 0 / 0.75);
+    0 1px 2px rgb(255 255 255 / 0.95),
+    0 0 14px rgb(255 255 255 / 0.8);
 }
 
 /* Стили меток не могут быть scoped: MapLibre вставляет их в свой контейнер,
@@ -470,10 +471,10 @@ onBeforeUnmount(() => {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--color-ink);
   box-shadow:
-    0 0 0 3px rgb(0 0 0 / 0.55),
-    0 6px 16px -6px rgb(0 0 0 / 0.9);
+    0 0 0 3px #fff,
+    0 6px 16px -6px rgb(18 16 26 / 0.75);
   transition:
     background-color 0.25s var(--ease-quint),
     transform 0.25s var(--ease-quint);
@@ -484,7 +485,7 @@ onBeforeUnmount(() => {
 }
 
 .neo-pin.is-active .neo-pin__core {
-  background: var(--color-neo-300);
+  background: var(--color-neo-600);
   transform: scale(1.25);
 }
 
@@ -494,7 +495,7 @@ onBeforeUnmount(() => {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  border: 2px solid var(--color-neo-300);
+  border: 2px solid var(--color-neo-600);
   opacity: 0;
 }
 

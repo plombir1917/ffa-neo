@@ -10,7 +10,7 @@ import { locations } from '~/data/site';
   -->
   <section
     id="locations"
-    class="on-dark bg-ink py-20 md:py-28"
+    class="on-dark bg-neo-900 py-20 md:py-28"
     aria-labelledby="locations-title"
   >
     <div class="container-neo">

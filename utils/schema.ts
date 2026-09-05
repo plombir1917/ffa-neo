@@ -72,7 +72,7 @@ export function buildSchema({ siteUrl, description, ogImage }: SchemaInput) {
         latitude: l.coords[0],
         longitude: l.coords[1],
       },
-      hasMap: l.mapLink,
+      hasMap: yandexMapLink(l),
     })),
     // Пробное занятие — реальное предложение академии, оно же главный оффер страницы.
     makesOffer: {

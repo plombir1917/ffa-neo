@@ -10,7 +10,7 @@ import { advantages } from '~/data/advantages';
   -->
   <section
     id="advantages"
-    class="on-dark relative bg-neo-950"
+    class="on-dark relative bg-neo-800"
     aria-labelledby="advantages-title"
   >
     <ReasonsBoard

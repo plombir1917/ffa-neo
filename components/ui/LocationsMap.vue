@@ -37,35 +37,62 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const LABEL_SCALE = 1.45;
 
 /** Подписи в исходном стиле почти сливаются с фоном — вытягиваем в читаемый серый. */
-const LABEL_COLOR = '#d2cee0';
-const LABEL_HALO = 'rgba(8,7,14,0.92)';
+const LABEL_COLOR = '#ded9ea';
+const LABEL_HALO = 'rgba(18,7,36,0.9)';
 
 /**
  * Правки палитры поверх стиля.
  *
  * Исходный «dark» — почти чёрный и нейтральный: улицы тонут в фоне, а сам фон
- * холоднее нашего тёмного. Здесь перечислены только те слои, которые видно на
- * масштабе двора. Если стиль когда-нибудь переименует слой, правка молча
- * пропустится — карта останется в исходной палитре, но не сломается.
+ * выпадает из палитры сайта. Перекрашиваем в наш фиолетовый: подложка — тон
+ * секции (`--color-neo-900`), остальное расходится от неё на пару ступеней
+ * светлее, чтобы кварталы и улицы читались. Перечислены только те слои, которые
+ * видно на масштабе двора. Если стиль когда-нибудь переименует слой, правка
+ * молча пропустится — карта останется в исходной палитре, но не сломается.
  */
 const PALETTE: [layer: string, property: string, value: string][] = [
   // тот же цвет, что у фона секции, — карта продолжает её, а не лежит плашкой
-  ['background', 'background-color', '#12101a'],
-  ['water', 'fill-color', '#191a2e'],
-  ['waterway', 'line-color', '#191a2e'],
-  ['landuse_residential', 'fill-color', '#17151f'],
-  ['landuse_park', 'fill-color', '#171b1c'],
-  ['landcover_wood', 'fill-color', '#171b1c'],
-  ['building', 'fill-color', '#1d1a29'],
-  ['highway_path', 'line-color', '#2a2736'],
-  ['highway_minor', 'line-color', '#33303f'],
-  ['highway_major_inner', 'line-color', '#474357'],
-  ['highway_major_subtle', 'line-color', '#3b3749'],
-  ['highway_motorway_subtle', 'line-color', '#454154'],
-  ['railway', 'line-color', '#2e2b3a'],
-  ['railway_minor', 'line-color', '#2e2b3a'],
-  ['railway_transit', 'line-color', '#2e2b3a'],
+  ['background', 'background-color', '#210d3f'],
+  ['water', 'fill-color', '#2a1a55'],
+  ['waterway', 'line-color', '#2a1a55'],
+  ['landuse_residential', 'fill-color', '#281247'],
+  ['landuse_park', 'fill-color', '#251a45'],
+  ['landcover_wood', 'fill-color', '#251a45'],
+  ['building', 'fill-color', '#301a58'],
+  ['highway_path', 'line-color', '#402d66'],
+  ['highway_minor', 'line-color', '#4e3878'],
+  ['highway_major_inner', 'line-color', '#6a5594'],
+  ['highway_major_subtle', 'line-color', '#5a4482'],
+  ['highway_motorway_subtle', 'line-color', '#6a5594'],
+  ['railway', 'line-color', '#43306b'],
+  ['railway_minor', 'line-color', '#43306b'],
+  ['railway_transit', 'line-color', '#43306b'],
 ];
+
+/**
+ * Размер подписи, умноженный на LABEL_SCALE.
+ *
+ * Размер бывает числом, а бывает выражением от масштаба. Обернуть выражение
+ * в `['*', …]` нельзя: zoom-выражение обязано оставаться на верхнем уровне
+ * `interpolate`/`step`, иначе MapLibre ругается в консоль и правку отбрасывает.
+ * Поэтому у выражений умножаем не их целиком, а их значения — они стоят через
+ * одну позицию после входа. Незнакомую запись не трогаем вовсе.
+ */
+function scaledTextSize(size: unknown): unknown {
+  if (typeof size === 'number') return size * LABEL_SCALE;
+  if (!Array.isArray(size)) return null;
+
+  // ['interpolate', интерполяция, вход, стоп, значение, …]
+  // ['step', вход, значение, стоп, значение, …]
+  const first = size[0] === 'interpolate' ? 4 : size[0] === 'step' ? 2 : -1;
+  if (first < 0) return null;
+
+  const scaled = [...size];
+  for (let i = first; i < scaled.length; i += 2) {
+    if (typeof scaled[i] === 'number') scaled[i] *= LABEL_SCALE;
+  }
+  return scaled;
+}
 
 const canvas = ref<HTMLDivElement>();
 const info = ref<HTMLDivElement>();
@@ -148,19 +175,10 @@ function tuneStyle(instance: MapLibreMap) {
       instance.setPaintProperty(layer.id, 'text-halo-width', 1.2);
     }
 
-    // Размер бывает числом или выражением от масштаба — множитель годится
-    // для обоих. Устаревшую запись через `stops` стиль не использует, и на
-    // всякий случай мы её просто не трогаем.
-    const size = instance.getLayoutProperty(layer.id, 'text-size');
-    if (typeof size === 'number') {
-      instance.setLayoutProperty(layer.id, 'text-size', size * LABEL_SCALE);
-    } else if (Array.isArray(size)) {
-      instance.setLayoutProperty(layer.id, 'text-size', [
-        '*',
-        LABEL_SCALE,
-        size,
-      ]);
-    }
+    const size = scaledTextSize(
+      instance.getLayoutProperty(layer.id, 'text-size'),
+    );
+    if (size !== null) instance.setLayoutProperty(layer.id, 'text-size', size);
   }
 }
 
@@ -256,7 +274,7 @@ onBeforeUnmount(() => {
     шапкой (z-50). Внутри контекста те же z-index остаются локальными.
   -->
   <div
-    class="neo-map relative isolate h-[32rem] overflow-hidden border-y border-white/10 bg-ink sm:h-[36rem] lg:h-[44rem]"
+    class="neo-map relative isolate h-[32rem] overflow-hidden border-y border-white/10 bg-neo-900 sm:h-[36rem] lg:h-[44rem]"
   >
     <!--
       Контейнер карты — обычный блок во всю высоту виджета, а не absolute:
@@ -275,7 +293,7 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="!ready"
-        class="pointer-events-none absolute inset-0 z-[3] grid place-items-center bg-ink"
+        class="pointer-events-none absolute inset-0 z-[3] grid place-items-center bg-neo-900"
       >
         <span class="text-xs font-bold uppercase tracking-[0.16em] text-white/45"
           >Загружаем карту…</span
@@ -291,13 +309,13 @@ onBeforeUnmount(() => {
     -->
     <div class="pointer-events-none absolute inset-0 z-[4]" aria-hidden="true">
       <div
-        class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/85 via-black/45 to-transparent sm:hidden"
+        class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-neo-900 via-neo-900/55 to-transparent sm:hidden"
       />
       <div
-        class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/90 via-black/50 to-transparent sm:hidden"
+        class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-neo-900 via-neo-900/60 to-transparent sm:hidden"
       />
       <div
-        class="absolute inset-y-0 left-0 hidden w-[42rem] bg-gradient-to-r from-black/85 via-black/45 to-transparent sm:block"
+        class="absolute inset-y-0 left-0 hidden w-[42rem] bg-gradient-to-r from-neo-900 via-neo-900/55 to-transparent sm:block"
       />
     </div>
 
@@ -398,7 +416,7 @@ onBeforeUnmount(() => {
             </p>
 
             <a
-              :href="location.mapLink"
+              :href="yandexMapLink(location)"
               target="_blank"
               rel="noopener"
               class="mt-4 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-neo-200 transition-colors hover:text-white"

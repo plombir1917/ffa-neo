@@ -74,7 +74,7 @@ const socials = computed(() => site.socials.filter((s) => s.url));
         <ul class="mt-5 flex flex-col gap-4">
           <li v-for="location in locations" :key="location.id">
             <a
-              :href="location.mapLink"
+              :href="yandexMapLink(location)"
               target="_blank"
               rel="noopener"
               class="group block"

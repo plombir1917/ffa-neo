@@ -345,10 +345,10 @@ useEventListener('resize', measure);
       -->
       <div class="pointer-events-none absolute inset-0 sm:hidden" aria-hidden="true">
         <div
-          class="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-neo-950 via-neo-950/80 to-transparent"
+          class="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-neo-800 via-neo-800/80 to-transparent"
         />
         <div
-          class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-neo-950 via-neo-950/80 to-transparent"
+          class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-neo-800 via-neo-800/80 to-transparent"
         />
       </div>
 

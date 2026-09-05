@@ -57,8 +57,8 @@ useHead({
 <template>
   <HeroSection />
   <MarqueeStrip />
-  <AdvantagesSection />
   <MethodSection />
+  <AdvantagesSection />
   <ProgramsSection />
   <JourneySection />
   <CoachesSection />

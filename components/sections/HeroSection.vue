@@ -35,6 +35,12 @@ const facts = [
       aria-hidden="true"
     />
 
+    <!--
+      Живая схема на затемнённой левой половине: лежит над фоном, но раньше
+      контента в разметке, поэтому текст всегда рисуется поверх неё.
+    -->
+    <HeroTactics />
+
     <div class="container-neo relative py-28 md:py-32">
       <div class="max-w-xl">
         <!--

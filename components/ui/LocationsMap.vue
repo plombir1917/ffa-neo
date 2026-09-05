@@ -27,7 +27,11 @@ const props = defineProps<{ locations: readonly Location[] }>();
 /** Масштаб, на котором видно дом и подходы к нему. */
 const ZOOM = 16;
 
-/** Стиль подложки. Тёмный, чтобы карта продолжала фон секции, а не спорила с ним. */
+/**
+ * Стиль подложки. У OpenFreeMap их четыре: `dark`, `positron` (светло-серый),
+ * `liberty` и `bright` (обычные цветные карты). Светлый стиль потребует и другого
+ * текста поверх карты: сейчас переключатель и описание белые.
+ */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 
 /**
@@ -39,37 +43,6 @@ const LABEL_SCALE = 1.45;
 /** Подписи в исходном стиле почти сливаются с фоном — вытягиваем в читаемый серый. */
 const LABEL_COLOR = '#efecf7';
 const LABEL_HALO = 'rgba(16,5,32,0.92)';
-
-/**
- * Правки палитры поверх стиля.
- *
- * Исходный «dark» — почти чёрный и нейтральный: улицы тонут в фоне, а сам фон
- * выпадает из палитры сайта. Перекрашиваем в наш фиолетовый: подложка — тон
- * секции (`--color-neo-900`), остальное расходится от неё на пару ступеней
- * светлее, чтобы кварталы и улицы читались. Перечислены только те слои, которые
- * видно на масштабе двора. Если стиль когда-нибудь переименует слой, правка
- * молча пропустится — карта останется в исходной палитре, но не сломается.
- */
-const PALETTE: [layer: string, property: string, value: string][] = [
-  // Подложка чуть темнее фона секции, а всё, что на ней нарисовано, — заметно
-  // светлее: иначе улицы и кварталы сливаются с фоном и карта читается как
-  // пустая заливка.
-  ['background', 'background-color', '#1d0b38'],
-  ['water', 'fill-color', '#33207a'],
-  ['waterway', 'line-color', '#33207a'],
-  ['landuse_residential', 'fill-color', '#2a1450'],
-  ['landuse_park', 'fill-color', '#2a2258'],
-  ['landcover_wood', 'fill-color', '#2a2258'],
-  ['building', 'fill-color', '#3d2478'],
-  ['highway_path', 'line-color', '#55407f'],
-  ['highway_minor', 'line-color', '#6f53a6'],
-  ['highway_major_inner', 'line-color', '#9179cc'],
-  ['highway_major_subtle', 'line-color', '#7e63bc'],
-  ['highway_motorway_subtle', 'line-color', '#9179cc'],
-  ['railway', 'line-color', '#5b4489'],
-  ['railway_minor', 'line-color', '#5b4489'],
-  ['railway_transit', 'line-color', '#5b4489'],
-];
 
 /**
  * Размер подписи, умноженный на LABEL_SCALE.
@@ -155,13 +128,10 @@ function focusActive(animate = true) {
 /**
  * Подписи из стиля идут на двух языках сразу («Moskovskaya ulitsa Московская
  * улица»), мелким кеглем и почти в цвет фона. Оставляем русское название,
- * увеличиваем шрифт и вытягиваем контраст.
+ * увеличиваем шрифт и вытягиваем контраст. Цвета самой карты не трогаем —
+ * стиль остаётся таким, каким его отдаёт OpenFreeMap.
  */
-function tuneStyle(instance: MapLibreMap) {
-  for (const [layer, property, value] of PALETTE) {
-    if (instance.getLayer(layer)) instance.setPaintProperty(layer, property, value);
-  }
-
+function tuneLabels(instance: MapLibreMap) {
   for (const layer of instance.getStyle().layers) {
     if (layer.type !== 'symbol') continue;
 
@@ -229,7 +199,7 @@ async function init() {
   syncMarkers();
 
   map.on('load', () => {
-    tuneStyle(map!);
+    tuneLabels(map!);
     focusActive(false);
   });
 

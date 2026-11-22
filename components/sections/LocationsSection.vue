@@ -7,28 +7,36 @@ import { locations } from '~/data/site'
     <div class="container-neo">
       <SectionHeading
         title-id="locations-title"
-        eyebrow="Площадки"
         title="Три адреса в Липецке"
         subtitle="Выбирайте ближайший. На манеже занимаемся и зимой, поэтому расписание не зависит от погоды."
       />
 
-      <ul class="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-3">
+      <!--
+        Адреса — строками, как в справочнике: глаз идёт по названиям сверху вниз,
+        а не прыгает по трём колонкам. Кнопка карты — у правого края строки.
+      -->
+      <ul class="mt-12 border-t border-ink/15">
         <li
           v-for="(location, i) in locations"
           :key="location.id"
-          v-reveal="i * 70"
-          class="border-t-2 border-neo-600 pt-5"
+          v-reveal="i * 60"
+          class="grid gap-x-10 gap-y-2 border-b border-ink/15 py-7 md:grid-cols-[1.1fr_1.5fr_auto] md:items-center"
         >
-          <h3 class="text-xl">{{ location.name }}</h3>
-          <p class="mt-2 text-[0.9375rem] font-semibold">{{ location.address }}</p>
-          <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">{{ location.note }}</p>
+          <div>
+            <h3 class="text-xl">{{ location.name }}</h3>
+            <p class="mt-1 text-base font-semibold text-neo-600">{{ location.address }}</p>
+          </div>
+          <p class="max-w-[46ch] text-base leading-relaxed text-ink-soft">{{ location.note }}</p>
 
           <a
             :href="location.mapLink"
             target="_blank"
             rel="noopener"
-            class="mt-4 inline-block text-xs font-bold uppercase tracking-[0.14em] text-neo-600 underline underline-offset-4 hover:text-neo-500"
-          >Смотреть на карте</a>
+            class="btn btn-outline mt-3 self-start justify-self-start md:mt-0 md:self-center"
+          >
+            На карте
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+          </a>
         </li>
       </ul>
     </div>

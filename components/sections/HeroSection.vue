@@ -47,9 +47,10 @@ const facts = [
           Город и возраст — то, ради чего родитель и открывает страницу.
           Заголовок ниже слоган, поэтому конкретика вынесена сюда.
         -->
-        <span class="eyebrow text-neo-200"
-          >{{ site.city }} · Тренируем детей с 3-х лет</span
-        >
+        <p class="flex items-center gap-2 text-base font-semibold text-neo-200">
+          <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          {{ site.city }}, тренируем детей с&nbsp;3&nbsp;лет
+        </p>
 
         <!--
           Заголовок набран строчными, а капс даёт CSS: скринридеры иначе читают
@@ -83,16 +84,16 @@ const facts = [
           </BaseButton>
         </div>
 
+        <!--
+          Галочки вместо вертикальных черт: при переносе строки черта оставалась
+          в начале второй строки и выглядела ошибкой вёрстки.
+        -->
         <ul
           v-reveal="200"
-          class="mt-10 flex flex-col gap-3 text-sm text-white/60 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2"
+          class="mt-10 flex flex-col gap-2.5 text-[0.9375rem] text-white/75 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-2.5 lg:w-max"
         >
-          <li
-            v-for="(fact, i) in facts"
-            :key="fact"
-            class="sm:border-l sm:border-white/25 sm:pl-6"
-            :class="i === 0 && 'sm:border-l-0 sm:pl-0'"
-          >
+          <li v-for="fact in facts" :key="fact" class="flex items-center gap-2">
+            <svg class="size-4 shrink-0 text-neo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
             {{ fact }}
           </li>
         </ul>

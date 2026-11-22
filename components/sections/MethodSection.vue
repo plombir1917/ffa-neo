@@ -42,7 +42,6 @@ const principles = [
       <div class="order-1 lg:order-2">
         <SectionHeading
           title-id="about-title"
-          eyebrow="Методика"
           title="Барселонская школа, приспособленная под наш менталитет"
           subtitle="Мы не копируем чужую программу дословно. От испанской школы взяли принципы игры, всё остальное собрали под то, как живут и тренируются дети в Липецке."
         />
@@ -56,7 +55,7 @@ const principles = [
           >
             <h3 class="text-xl">{{ item.title }}</h3>
             <p
-              class="mt-2 max-w-[62ch] text-[0.9375rem] leading-relaxed text-ink-soft"
+              class="mt-2 max-w-[62ch] text-base leading-relaxed text-ink-soft"
             >
               {{ item.text }}
             </p>

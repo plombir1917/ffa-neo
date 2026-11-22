@@ -39,6 +39,10 @@
   --radius-btn: 3px;
 
   --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Кривые по правилам Эмиля Ковальски: встроенные ease-* слишком вялые.
+     ease-out — для появления и отклика, ease-in-out — для движения по экрану. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* ============================================================
@@ -83,6 +87,22 @@
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.015em;
+  }
+
+  /* Части браузера, которые обычно остаются «по умолчанию»: полоса прокрутки,
+     каретка, галочки и подчёркивания — тоже из фирменной палитры. */
+  html {
+    scrollbar-color: var(--color-neo-300) var(--color-paper-2);
+    accent-color: var(--color-neo-600);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-neo-600);
+  }
+
+  a {
+    text-underline-offset: 0.22em;
   }
 
   ::selection {
@@ -132,9 +152,15 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      background-color 0.2s,
-      color 0.2s,
-      border-color 0.2s;
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.16s var(--ease-out);
+  }
+
+  /* Отклик на нажатие: кнопка чуть проседает, интерфейс «услышал» палец */
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   .btn:disabled {
@@ -214,9 +240,10 @@
   }
 
   .section-sub {
-    max-width: 44ch;
+    max-width: 46ch;
     color: var(--color-ink-soft);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
+    line-height: 1.55;
   }
 
   .on-dark .section-sub {
@@ -275,10 +302,10 @@
   /* Появление при скролле — включается директивой v-reveal */
   .reveal {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
     transition:
-      opacity 0.55s var(--ease-quint),
-      transform 0.55s var(--ease-quint);
+      opacity 0.6s var(--ease-out),
+      transform 0.6s var(--ease-out);
     transition-delay: var(--delay, 0ms);
   }
 

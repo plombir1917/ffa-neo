@@ -27,9 +27,8 @@ function onKeydown(event: KeyboardEvent) {
     <div class="container-neo">
       <SectionHeading
         title-id="programs-title"
-        eyebrow="Программы"
         title="Три возраста, три разных футбола"
-        subtitle="Занятие для трёхлетки и для десятилетнего устроено по-разному. Группу подбираем по возрасту и по тому, что ребёнок уже умеет."
+        subtitle="Занятие для трёхлетки и для десятилетнего устроено по‑разному. Группу подбираем по возрасту и по тому, что ребёнок уже умеет."
       />
 
       <div
@@ -86,9 +85,9 @@ function onKeydown(event: KeyboardEvent) {
           <p class="max-w-[54ch] text-xl leading-snug">{{ current.lead }}</p>
 
           <ul class="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-3">
-            <li v-for="item in current.focus" :key="item.title" class="border-t-2 border-neo-600 pt-4">
+            <li v-for="item in current.focus" :key="item.title" class="border-t border-ink/15 pt-4">
               <h3 class="text-lg">{{ item.title }}</h3>
-              <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{{ item.text }}</p>
+              <p class="mt-2 text-base leading-relaxed text-ink-soft">{{ item.text }}</p>
             </li>
           </ul>
 
@@ -104,9 +103,9 @@ function onKeydown(event: KeyboardEvent) {
 
           <div
             v-else
-            class="mt-10 flex flex-col gap-4 border-l-2 border-neo-600 bg-paper-2 p-5 sm:flex-row sm:items-center sm:justify-between"
+            class="mt-10 flex flex-col gap-4 rounded-[var(--radius-card)] border border-neo-100 bg-neo-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
           >
-            <p class="max-w-[42ch] text-[0.9375rem] text-ink-soft">
+            <p class="max-w-[42ch] text-base text-ink-soft">
               Расписание и стоимость зависят от группы и площадки. Позвоните, подскажем свободные
               места и удобное время.
             </p>

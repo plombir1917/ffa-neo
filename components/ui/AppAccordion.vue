@@ -21,11 +21,17 @@ const buttonId = computed(() => `faq-button-${props.index}`)
         <span class="text-lg font-bold transition-colors" :class="open ? 'text-neo-600' : 'text-ink'">
           {{ question }}
         </span>
-        <span
-          class="shrink-0 text-xl font-bold leading-none"
-          :class="open ? 'text-neo-600' : 'text-ink-muted'"
+        <!-- Плюс поворачивается в крестик: видно, что это тот же переключатель -->
+        <svg
+          class="size-5 shrink-0 self-center transition-transform duration-200 ease-[var(--ease-out)]"
+          :class="open ? 'rotate-45 text-neo-600' : 'text-ink-muted'"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
           aria-hidden="true"
-        >{{ open ? '–' : '+' }}</span>
+        ><path d="M12 5v14M5 12h14" /></svg>
       </button>
     </h3>
 
@@ -33,11 +39,11 @@ const buttonId = computed(() => `faq-button-${props.index}`)
       :id="panelId"
       role="region"
       :aria-labelledby="buttonId"
-      class="grid transition-all duration-400 ease-[var(--ease-quint)]"
+      class="grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--ease-out)]"
       :class="open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
     >
       <div class="overflow-hidden">
-        <p class="max-w-[68ch] pb-5 pr-8 text-[0.9375rem] leading-relaxed text-ink-soft">
+        <p class="max-w-[68ch] pb-5 pr-8 text-base leading-relaxed text-ink-soft">
           {{ answer }}
         </p>
       </div>

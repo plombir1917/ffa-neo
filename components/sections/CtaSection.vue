@@ -51,7 +51,7 @@ const points = [
           <li
             v-for="point in points"
             :key="point"
-            class="border-b border-white/20 py-4 text-[0.9375rem] leading-relaxed text-white/70"
+            class="border-b border-white/20 py-4 text-base leading-relaxed text-white/70"
           >
             {{ point }}
           </li>

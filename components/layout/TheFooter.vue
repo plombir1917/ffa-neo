@@ -28,7 +28,7 @@ const socials = computed(() => site.socials.filter((s) => s.url));
           class="block h-auto w-full max-w-[17rem]"
           decoding="async"
         />
-        <p class="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-white/60">
+        <p class="mt-6 max-w-sm text-base leading-relaxed text-white/60">
           {{ site.fullName }}. Тренируем детей с трёх лет в Липецке по методике,
           отточенной в Барселоне.
         </p>

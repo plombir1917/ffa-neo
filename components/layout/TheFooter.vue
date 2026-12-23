@@ -15,7 +15,7 @@ const socials = computed(() => site.socials.filter((s) => s.url));
         <!--
           Неоновый знак со свечением. У картинки нет прозрачности, поэтому её фон
           подогнан ровно под #210d3f (bg-neo-900) — стыка с подложкой футера не видно.
-          Формат PNG (не JPEG): сжатие с потерями чуть уводит цвет фона от цели —
+          Формат WebP без потерь (не JPEG): сжатие с потерями чуть уводит цвет фона от цели —
           на плоском тёмном фоне даже пара единиц разницы видна как прямоугольник.
           При смене фона футера картинку нужно подогнать под новый цвет заново.
           Годится только для тёмной подложки.
@@ -23,14 +23,14 @@ const socials = computed(() => site.socials.filter((s) => s.url));
           элементы шрифта, и отступ до текста получается больше заданного.
         -->
         <img
-          src="/images/footer-logo.png"
+          src="/images/footer-logo.webp"
+          fetchpriority="low"
           :alt="site.fullName"
           class="block h-auto w-full max-w-[17rem]"
           decoding="async"
         />
         <p class="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-white/70">
-          {{ site.fullName }}. Тренируем детей с трёх лет в Липецке по методике,
-          отточенной в Барселоне.
+          {{ site.fullName }}. Липецк, дети с трёх лет.
         </p>
 
         <a
@@ -44,7 +44,8 @@ const socials = computed(() => site.socials.filter((s) => s.url));
         </p>
       </div>
 
-      <nav aria-label="Разделы сайта">
+      <!-- на телефоне те же ссылки в меню -->
+      <nav aria-label="Разделы сайта" class="max-md:hidden">
         <p class="font-semibold text-white/70">
           Разделы
         </p>

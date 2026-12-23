@@ -10,12 +10,12 @@ function toggle(index: number) {
 </script>
 
 <template>
-  <section id="faq" class="py-20 md:py-32" aria-labelledby="faq-title">
+  <section id="faq" class="py-16 md:py-32" aria-labelledby="faq-title">
     <div class="container-neo grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
       <div class="lg:sticky lg:top-28 lg:self-start">
         <h2 id="faq-title" v-wipe class="section-title">Частые вопросы</h2>
         <p class="section-sub mt-6 max-w-[34ch]">
-          Не нашли свой вопрос? Позвоните, ответим без «приходите, там разберёмся».
+          Не нашли свой вопрос? Позвоните.
         </p>
         <a
           :href="site.phone.href"

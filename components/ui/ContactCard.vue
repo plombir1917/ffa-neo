@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { locations, site } from '~/data/site'
+import { site } from '~/data/site'
 
 const socials = site.socials.filter((s) => s.url)
 </script>
@@ -7,7 +7,7 @@ const socials = site.socials.filter((s) => s.url)
 <template>
   <div class="bg-white p-6 text-ink md:p-10">
     <p class="title-d">Записаться на пробное занятие</p>
-    <p class="mt-2 text-ink-soft">Позвоните или напишите. Назовите возраст ребёнка, подскажем группу и время.</p>
+    <p class="mt-2 text-ink-soft">Назовите возраст ребёнка, подскажем группу и время.</p>
 
     <a
       :href="site.phone.href"
@@ -33,15 +33,5 @@ const socials = site.socials.filter((s) => s.url)
         {{ social.id === 'vk' ? 'Написать ВКонтакте' : `Написать в ${social.label}` }}
       </BaseButton>
     </div>
-
-    <p class="mt-8 font-semibold">Где занимаемся</p>
-    <ul class="mt-2">
-      <li v-for="location in locations" :key="location.id" class="border-b border-ink/10 last:border-0">
-        <a :href="location.mapLink" target="_blank" rel="noopener" class="group block py-3">
-          <span class="block group-hover:text-neo-600">{{ location.name }}</span>
-          <span class="block text-sm text-ink-soft">{{ location.address }}</span>
-        </a>
-      </li>
-    </ul>
   </div>
 </template>

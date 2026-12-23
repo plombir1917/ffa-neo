@@ -1,22 +1,34 @@
 <script setup lang="ts">
 /**
- * Полноэкранная заставка на первых секундах захода на сайт — повторяет
- * рекламный лейаут академии: крупное «НЕО» с эффектом объёмных букв на глубоком
- * фиолетовом свечении, тэглайн снизу и полоса-разделитель между ними, которая
- * здесь становится настоящим индикатором загрузки (см. docs/brand/loader-reference.png).
+ * Полноэкранная заставка при заходе на сайт — повторяет рекламный лейаут академии:
+ * крупное «НЕО» на глубоком фиолетовом свечении, тэглайн снизу и полоса между ними
+ * (см. docs/brand/loader-reference.png).
+ *
+ * Полоса показывает настоящую загрузку: доля картинок страницы, которые уже скачаны,
+ * плюс шрифты. Дошла до конца — заставка сразу уходит.
  *
  * Живёт в app.vue, а не в layout, поэтому не размонтируется при переходах между
  * / и /privacy внутри SPA и не всплывает повторно, пока не будет настоящей
  * перезагрузки страницы.
  */
-/** Минимум, сколько заставка висит в любом случае — под неё сверстана анимация полосы. */
-const DURATION_MS = 3_000;
+/** Полоса не едет быстрее: даже из кеша заставка видна около секунды, а не мелькает. */
+const FULL_SWEEP_MS = 1_100;
 
-/**
- * Предел ожидания картинок и шрифтов. На медленном канале лучше показать страницу
- * с недогруженным низом, чем держать человека перед заставкой бесконечно.
- */
-const MAX_WAIT_MS = 12_000;
+/** Столько от открытия страницы ждём нижние секции; дальше они догружаются уже без заставки. */
+const PAGE_WAIT_MS = 4_000;
+
+/** Предел ожидания первого экрана и шрифтов на совсем плохой связи. */
+const HERO_WAIT_MS = 10_000;
+
+/** Доля полосы, которую она проходит в CSS, пока грузится сам скрипт. */
+const SCRIPT_SHARE = 0.15;
+
+// Фон зашит прямо в разметку: он виден с первого кадра и не подгружается поверх заставки.
+// Импорт только на сервере, чтобы те же 24 КБ не попали ещё и в скрипт: в браузере
+// берём адрес из готовой разметки, иначе Vue при запуске сотрёт картинку.
+const background = import.meta.server
+  ? (await import('~/assets/images/loader-bg.webp?inline')).default
+  : document.querySelector<HTMLImageElement>('.site-loader img')?.src;
 
 // Vue не разрешает <style> прямо в шаблоне компонента (даже внутри <noscript>) —
 // это «тег с побочным эффектом». Кладём фолбэк в <head> через useHead: без JS
@@ -28,63 +40,72 @@ useHead({
 });
 
 const visible = ref(true);
-let cancelled = false;
+const bar = ref<HTMLElement | null>(null);
+let frame = 0;
 
-/** Пауза, которую можно не ждать при размонтировании. */
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Картинка скачана (или сломалась: одна битая не повод держать заставку). */
+const loaded = (img: HTMLImageElement) =>
+  img.complete
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => {
+        img.addEventListener('load', () => resolve(), { once: true });
+        img.addEventListener('error', () => resolve(), { once: true });
+      });
 
-/**
- * Ждёт, пока браузер докачает и раскодирует все картинки страницы.
- *
- * Считаем по `document.images`: разметка приходит с сервера целиком, поэтому
- * к моменту гидрации в DOM уже есть все `<img>` — и первого экрана, и нижних секций.
- * Ошибки намеренно проглатываем: одна битая картинка не повод держать заставку.
- */
-async function waitForImages() {
-  const images = Array.from(document.images);
+onMounted(() => {
+  const track = bar.value;
+  if (!track) return;
 
-  await Promise.all(
-    images.map(
-      (img) =>
-        img.complete
-        || new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-          img.addEventListener('error', () => resolve(), { once: true });
-        }),
-    ),
-  );
-
-  // Декодирование — отдельный этап: без него первый показ картинки при прокрутке
-  // всё равно стоил бы кадра, только уже после снятия заставки.
-  await Promise.allSettled(images.map((img) => img.decode?.()));
-}
-
-onMounted(async () => {
   // Тело не должно скроллиться под заставкой — иначе после её исчезновения
   // страница окажется не в том месте, если за эти секунды случайно свайпнули.
   document.body.style.overflow = 'hidden';
 
-  // performance.now() уже отсчитывает время от начала навигации, поэтому
-  // учитывает время на загрузку и гидрацию: на медленном канале заставка
-  // не закроется раньше, чем реально пройдут DURATION_MS с открытия страницы.
-  const minimum = delay(Math.max(DURATION_MS - performance.now(), 0));
+  // Ленивые картинки браузер не начнёт качать, пока до них не долистают:
+  // ждать их нельзя, заставка провисела бы до самого предела.
+  const images = Array.from(document.images).filter((img) => img.loading !== 'lazy');
+  const hero = document.querySelector<HTMLImageElement>('.hero-settle');
 
-  // Шрифты ждём вместе с картинками: подмена шрифта на середине страницы
-  // выглядит как рывок вёрстки ровно там, куда человек только что долистал.
-  const assets = Promise.all([waitForImages(), document.fonts?.ready]);
+  const total = images.length + 1;
+  let done = 0;
+  let heroReady = false;
 
-  await Promise.all([
-    minimum,
-    Promise.race([assets, delay(Math.max(MAX_WAIT_MS - performance.now(), 0))]),
-  ]);
+  for (const img of images) loaded(img).then(() => done++);
+  // Шрифты и первый экран обязательны: без них страница под заставкой ещё не готова.
+  Promise.allSettled([
+    document.fonts?.ready.then(() => done++),
+    hero && loaded(hero).then(() => hero.decode()),
+  ]).then(() => (heroReady = true));
 
-  if (cancelled) return;
-  visible.value = false;
-  document.body.style.overflow = '';
+  // Подхватываем полосу там, куда её довела CSS-анимация.
+  let shown = Number(getComputedStyle(track).getPropertyValue('--progress')) || 0;
+  let last = performance.now();
+  track.style.animation = 'none';
+
+  const step = (now: number) => {
+    const timeUp = now > HERO_WAIT_MS || (heroReady && now > PAGE_WAIT_MS);
+    const ready = timeUp || (heroReady && done >= total);
+    const goal = ready
+      ? 1
+      : Math.min(0.95, SCRIPT_SHARE + (1 - SCRIPT_SHARE) * (done / total));
+
+    shown = Math.max(shown, Math.min(goal, shown + (now - last) / FULL_SWEEP_MS));
+    last = now;
+    track.style.setProperty('--progress', String(shown));
+
+    if (shown < 1) {
+      frame = requestAnimationFrame(step);
+      return;
+    }
+    // По этому классу первый экран начинает своё движение (.hero-settle).
+    document.documentElement.classList.add('loader-done');
+    visible.value = false;
+    document.body.style.overflow = '';
+  };
+  frame = requestAnimationFrame(step);
 });
 
 onBeforeUnmount(() => {
-  cancelled = true;
+  cancelAnimationFrame(frame);
   document.body.style.overflow = '';
 });
 </script>
@@ -92,7 +113,7 @@ onBeforeUnmount(() => {
 <template>
   <Transition
     enter-active-class="transition-opacity duration-300"
-    leave-active-class="transition-opacity duration-700"
+    leave-active-class="transition-opacity duration-500"
     leave-to-class="opacity-0"
   >
     <div
@@ -109,8 +130,9 @@ onBeforeUnmount(() => {
         сливаются с фоном контейнера, который уже почти того же тёмного оттенка.
       -->
       <img
-        src="/images/loader-bg.jpg"
+        :src="background"
         alt=""
+        decoding="sync"
         class="absolute inset-0 h-full w-full object-contain sm:object-cover"
         aria-hidden="true"
       >
@@ -139,22 +161,22 @@ onBeforeUnmount(() => {
           >НЕО</span
         >
 
-        <!-- полоса-ползунок на месте декоративного разделителя референса: заполняется за DURATION_MS -->
+        <!-- полоса-ползунок на месте декоративного разделителя референса: ведёт её --progress от 0 до 1 -->
         <span
-          class="relative mt-3 h-[3px] w-56 overflow-visible rounded-full bg-white/15 sm:w-72 md:w-80"
+          ref="bar"
+          class="loader-track relative mt-3 h-[3px] w-56 overflow-visible rounded-full bg-white/15 sm:w-72 md:w-80"
           aria-hidden="true"
         >
           <span
             class="loader-bar block h-full rounded-full bg-gradient-to-r from-neo-400 via-neo-200 to-neo-300"
-            :style="{ animationDuration: `${DURATION_MS}ms` }"
           />
           <span
-            class="loader-spark pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0"
-            :style="{
-              animationDuration: `${DURATION_MS}ms`,
-              boxShadow:
-                '0 0 12px 4px rgba(200,170,255,0.85), 0 0 24px 8px rgba(124,58,237,0.5)',
-            }"
+            class="loader-spark pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
+            style="
+              box-shadow:
+                0 0 12px 4px rgba(200, 170, 255, 0.85),
+                0 0 24px 8px rgba(124, 58, 237, 0.5);
+            "
           />
         </span>
 

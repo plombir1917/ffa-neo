@@ -26,7 +26,7 @@ const durationSec = computed(() => {
         <span
           v-for="(word, i) in words"
           :key="`${copy}-${i}`"
-          class="flex items-center gap-7 whitespace-nowrap px-7 font-display text-base leading-none text-white md:text-[1.375rem]"
+          class="flex items-center gap-10.5 whitespace-nowrap pr-10.5 font-display text-base leading-none text-white md:text-[1.375rem]"
         >
           {{ word }}
           <svg class="h-4 w-4 shrink-0 text-white/45" viewBox="0 0 24 24" fill="none">

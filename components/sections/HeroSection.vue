@@ -2,10 +2,10 @@
 import { site } from '~/data/site';
 
 const facts = [
-  'Тренируем детей с 3\u00A0лет',
-  'Три площадки в Липецке',
-  'Крытые залы, занимаемся и зимой',
-  'Группы по возрасту и уровню',
+  'Дети с\u00A03\u00A0лет',
+  'Три площадки',
+  'Занимаемся и\u00A0зимой',
+  'Группы по\u00A0возрасту',
 ];
 </script>
 
@@ -67,10 +67,7 @@ const facts = [
         <span class="block text-neo-300">будущее</span>
       </h1>
 
-      <p class="mt-5 max-w-[30rem] text-[1.0625rem] leading-normal lg:mt-6 lg:leading-relaxed text-white/80 lg:text-lg">
-        Учим играть по методике, отточенной в Барселоне и приспособленной под
-        менталитет русских людей. Первое занятие бесплатное.
-      </p>
+      <p class="mt-5 text-lg font-semibold text-white lg:mt-6 lg:text-xl">Первое занятие бесплатное</p>
 
       <div class="mt-6 flex flex-wrap gap-3 lg:mt-7">
         <BaseButton href="#zapis" variant="light" size="lg" class="max-sm:w-full">Записаться на занятие</BaseButton>

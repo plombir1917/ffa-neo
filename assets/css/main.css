@@ -97,6 +97,11 @@
     letter-spacing: -0.015em;
   }
 
+  /* короткие подписи в две строки: без одинокого слова в конце */
+  p {
+    text-wrap: balance;
+  }
+
   ::selection {
     background: var(--color-neo-500);
     color: #fff;
@@ -227,7 +232,7 @@
   }
 
   .section-title {
-    /* 8.6vw: «возвращаются» помещается и на 320 px; у «приспособленной» свой размер в MethodSection */
+    /* 8.6vw: «возвращаются» помещается и на 320 px */
     font-size: min(8.6vw, 2.75rem);
   }
 
@@ -313,9 +318,14 @@
     transform: none;
   }
 
-  /* Кадр первого экрана медленно «успокаивается», когда уходит заставка (3 с) */
+  /* Кадр первого экрана медленно «успокаивается» после заставки */
   .hero-settle {
-    animation: hero-settle 2.6s 2.8s var(--ease-quint) backwards;
+    animation: hero-settle 2.6s var(--ease-quint) backwards;
+  }
+
+  /* движение начинается, когда заставка уходит */
+  html:not(.loader-done) .hero-settle {
+    animation-play-state: paused;
   }
 
   /* ...а при прокрутке отстаёт от текста, и сцена получает глубину */
@@ -323,7 +333,7 @@
     @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
       .hero-settle {
         animation:
-          hero-settle 2.6s 2.8s var(--ease-quint) backwards,
+          hero-settle 2.6s var(--ease-quint) backwards,
           hero-lag linear both;
         animation-timeline: auto, scroll();
         animation-range: normal, 0 100vh;
@@ -385,18 +395,31 @@
     animation: neo-marquee 42s linear infinite;
   }
 
-  /* Полоса загрузки на заставке: длительность приходит инлайн-стилем из компонента */
-  .loader-bar {
-    animation-name: neo-loader-fill;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
+  /* Полоса заставки идёт за --progress: сначала замедляющийся разгон в CSS, пока грузится
+     скрипт, дальше значение ведёт SiteLoader.vue по настоящей загрузке */
+  .loader-track {
+    animation: neo-loader-start 10s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
   }
 
-  /* Искра-блик бежит вдоль полосы синхронно с заливкой — тот же таймер, тот же 0–100% путь */
+  .loader-bar {
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+
   .loader-spark {
-    animation-name: neo-loader-spark;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
+    left: calc(var(--progress, 0) * 100%);
+  }
+}
+
+@property --progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes neo-loader-start {
+  to {
+    --progress: 0.35;
   }
 }
 
@@ -427,32 +450,6 @@
   }
   to {
     transform: translateX(-50%);
-  }
-}
-
-@keyframes neo-loader-fill {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-@keyframes neo-loader-spark {
-  from {
-    left: 0%;
-    opacity: 0;
-  }
-  5% {
-    opacity: 1;
-  }
-  95% {
-    opacity: 1;
-  }
-  to {
-    left: 100%;
-    opacity: 0;
   }
 }
 

@@ -23,15 +23,9 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <section id="programs" class="py-20 md:py-32" aria-labelledby="programs-title">
+  <section id="programs" class="py-16 md:py-32" aria-labelledby="programs-title">
     <div class="container-neo">
-      <div class="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[7fr_5fr]">
-        <h2 id="programs-title" v-wipe class="section-title">Три возраста, три разных футбола</h2>
-        <p v-reveal="120" class="section-sub lg:pb-2">
-          Занятие для трёхлетки и для десятилетнего устроено по-разному. Группу подбираем по
-          возрасту и по тому, что ребёнок уже умеет.
-        </p>
-      </div>
+      <h2 id="programs-title" v-wipe class="section-title">Три возраста, <span class="md:block">три разных футбола</span></h2>
 
       <!--
         Вкладки — сами фотографии: выбранная группа раскрывается, соседние видны рядом.
@@ -64,6 +58,7 @@ function onKeydown(event: KeyboardEvent) {
             format="webp"
             quality="82"
             loading="eager"
+            fetchpriority="low"
             class="absolute inset-0 h-full w-full object-cover transition-[scale,opacity] duration-700 ease-[var(--ease-quint)]"
             :class="[program.focal, activeIndex === i ? '' : 'opacity-55 group-hover:scale-[1.03] group-hover:opacity-80']"
           />
@@ -85,12 +80,11 @@ function onKeydown(event: KeyboardEvent) {
         :aria-labelledby="`tab-${current.id}`"
         class="panel-in mt-10 grid gap-x-16 gap-y-10 lg:mt-14 lg:grid-cols-[5fr_7fr]"
       >
-        <div class="flex flex-col items-start justify-between gap-8">
+        <div class="flex flex-col items-start justify-between gap-6 lg:gap-8">
           <p class="max-w-[34ch] text-xl font-semibold leading-snug lg:text-2xl">{{ current.lead }}</p>
           <div v-if="!current.stats.length">
             <p class="max-w-[42ch] text-ink-soft">
-              Расписание и стоимость зависят от группы и площадки. Позвоните, подскажем свободные
-              места и удобное время.
+              Расписание и стоимость зависят от группы и площадки.
             </p>
             <BaseButton href="#zapis" variant="primary" size="lg" class="mt-5">Узнать расписание</BaseButton>
           </div>
@@ -101,7 +95,7 @@ function onKeydown(event: KeyboardEvent) {
             <li
               v-for="item in current.focus"
               :key="item.title"
-              class="grid gap-x-8 gap-y-2 border-t border-ink/15 py-6 sm:grid-cols-[2fr_3fr] sm:items-baseline"
+              class="grid gap-x-8 gap-y-2 border-t border-ink/15 py-5 md:py-6 sm:grid-cols-[2fr_3fr] sm:items-baseline"
             >
               <h3 class="title-d">{{ item.title }}</h3>
               <p class="leading-relaxed text-ink-soft">{{ item.text }}</p>

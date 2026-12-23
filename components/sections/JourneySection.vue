@@ -46,7 +46,7 @@ onMounted(() => {
 <template>
   <section
     id="journey"
-    class="on-dark relative overflow-hidden bg-neo-800 py-20 md:py-32"
+    class="on-dark relative overflow-hidden bg-neo-800 py-16 md:py-32"
     aria-labelledby="journey-title"
   >
     <div class="container-neo relative">
@@ -112,14 +112,14 @@ onMounted(() => {
           aria-hidden="true"
         />
 
-        <ol class="grid gap-y-11 lg:mt-8 lg:grid-cols-4">
+        <ol class="grid gap-y-8 lg:mt-8 lg:grid-cols-4">
           <li v-for="item in journey" :key="item.step" class="relative pl-10 lg:pl-0 lg:pr-10">
             <span
               class="absolute left-0 top-2 size-[15px] rounded-full border-[2.5px] border-white bg-neo-800 lg:hidden"
               aria-hidden="true"
             />
             <h3 class="title-d">{{ item.title }}</h3>
-            <p class="mt-3 max-w-[40ch] leading-relaxed text-white/75">{{ item.text }}</p>
+            <p class="mt-2 max-w-[30ch] lg:mt-3 leading-relaxed text-white/75">{{ item.text }}</p>
           </li>
         </ol>
       </div>

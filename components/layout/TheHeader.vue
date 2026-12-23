@@ -171,7 +171,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
             :style="{ '--step': nav.length }"
             @click="close"
           >
-            Записаться на занятие
+            Записаться на тренировку
           </BaseButton>
         </nav>
       </div>

@@ -71,6 +71,18 @@
     }
   }
 
+  /* Сколько страницы видно под панелью браузера. Safari на iPhone показывает ниже 100lvh ещё около
+     57px (замер по скриншоту, iOS 26), поэтому там добавлен запас; условие верно только для iOS. */
+  :root {
+    --under-bar: calc(100lvh - 100svh);
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --under-bar: calc(100lvh - 100svh + 5rem);
+    }
+  }
+
   body {
     /* тёмный: этим цветом Safari красит полосу с часами и края при оттягивании; бумага — у <main> */
     background-color: var(--color-neo-950);

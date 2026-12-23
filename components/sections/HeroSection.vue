@@ -12,7 +12,7 @@ const facts = [
 <template>
   <section
     id="top"
-    class="on-dark relative flex flex-col [--extra:clamp(0px,100svh-43rem,14rem)] sm:[--extra:clamp(0px,100svh-57rem,22rem)] lg:min-h-dvh overflow-hidden bg-neo-950"
+    class="on-dark relative flex flex-col min-h-lvh [--extra:clamp(0px,100svh-29rem-46.1vw,17rem)] sm:[--extra:clamp(0px,100svh-54rem,25rem)] overflow-hidden bg-neo-950"
   >
     <!--
       Фото уже сделано под текст слева: тёмная зона на левом крае встроена в саму
@@ -44,8 +44,9 @@ const facts = [
 
     <!--
       Телефон: кадр стоит сверху, лицо и мяч открыты, текст начинается ниже по тёмному.
-      На высоком экране кадр растёт на --extra, чтобы первый экран вместе с бегущей строкой
-      заполнял его целиком и снизу не оставалась пустая полоса.
+      На высоком экране кадр растёт на --extra, чтобы первый экран заполнял его целиком.
+      Панель Safari прозрачная, под ней видно страницу: блок тянется до lvh, а его содержимое
+      заканчивается на svh, над панелью. Иначе из-под неё выглядывала белая секция.
       Десктоп: низ кадра уходит в тень, чтобы строка с фактами читалась поверх газона.
     -->
     <div
@@ -80,7 +81,7 @@ const facts = [
       </div>
     </div>
 
-    <div class="container-neo relative">
+    <div class="container-neo relative pb-[calc(100lvh-100svh)]">
       <ul class="hero-in grid grid-cols-2 [--step:2] gap-x-6 gap-y-3 border-t border-white/20 py-5 text-sm font-medium text-white/80 lg:grid-cols-4 lg:py-6 lg:text-[0.9375rem]">
         <li v-for="fact in facts" :key="fact">{{ fact }}</li>
       </ul>

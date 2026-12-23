@@ -72,7 +72,8 @@
   }
 
   body {
-    background-color: var(--color-paper);
+    /* тёмный: этим цветом Safari красит полосу с часами и края при оттягивании; бумага — у <main> */
+    background-color: var(--color-neo-950);
     color: var(--color-ink);
     font-family: var(--font-body);
     line-height: 1.6;

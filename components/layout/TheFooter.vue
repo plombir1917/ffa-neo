@@ -49,11 +49,11 @@ const socials = computed(() => site.socials.filter((s) => s.url));
         <p class="font-semibold text-white/70">
           Разделы
         </p>
-        <ul class="mt-5 flex flex-col gap-2.5">
+        <ul class="mt-4 flex flex-col gap-1">
           <li v-for="item in nav" :key="item.href">
             <a
               :href="item.href"
-              class="text-[0.9375rem] text-white/70 hover:text-white"
+              class="inline-block py-1 text-[0.9375rem] text-white/70 hover:text-white"
             >
               {{ item.label }}
             </a>
@@ -61,7 +61,7 @@ const socials = computed(() => site.socials.filter((s) => s.url));
           <li>
             <a
               href="#zapis"
-              class="text-[0.9375rem] text-white/70 hover:text-white"
+              class="inline-block py-1 text-[0.9375rem] text-white/70 hover:text-white"
               >Записаться</a
             >
           </li>
@@ -117,12 +117,12 @@ const socials = computed(() => site.socials.filter((s) => s.url));
               :href="social.url"
               target="_blank"
               rel="noopener"
-              class="font-semibold text-white underline underline-offset-4 hover:text-neo-200"
+              class="-my-1.5 inline-block py-1.5 font-semibold text-white underline underline-offset-4 hover:text-neo-200"
               >{{ social.label === 'ВК' ? 'ВКонтакте' : social.label }}</a
             >
           </li>
         </ul>
-        <NuxtLink to="/privacy" class="hover:text-white">
+        <NuxtLink to="/privacy" class="-my-1.5 inline-block py-1.5 hover:text-white">
           Политика обработки персональных данных
         </NuxtLink>
       </div>

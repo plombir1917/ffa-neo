@@ -4,8 +4,9 @@
  * крупное «НЕО» на глубоком фиолетовом свечении, тэглайн снизу и полоса между ними
  * (см. docs/brand/loader-reference.png).
  *
- * Полоса показывает настоящую загрузку: доля картинок страницы, которые уже скачаны,
- * плюс шрифты. Дошла до конца — заставка сразу уходит.
+ * Полоса показывает настоящую загрузку: шрифты и картинки шапки и первого экрана.
+ * Остальные фото страницы ленивые, чтобы не отбирать канал у первого экрана; как только
+ * заставка уходит, качаем их все сразу, и при прокрутке они уже на месте.
  *
  * Живёт в app.vue, а не в layout, поэтому не размонтируется при переходах между
  * / и /privacy внутри SPA и не всплывает повторно, пока не будет настоящей
@@ -13,9 +14,6 @@
  */
 /** Упругость полосы: она догоняет загрузку плавно, без рывков. Меньше — мягче и дольше. */
 const SPRING = 5;
-
-/** Столько от открытия страницы ждём нижние секции; дальше они догружаются уже без заставки. */
-const PAGE_WAIT_MS = 4_000;
 
 /** Предел ожидания первого экрана и шрифтов на совсем плохой связи. */
 const HERO_WAIT_MS = 10_000;
@@ -67,9 +65,7 @@ onMounted(() => {
   window.addEventListener('wheel', block, { passive: false });
   window.addEventListener('touchmove', block, { passive: false });
 
-  // Ленивые картинки браузер не начнёт качать, пока до них не долистают:
-  // ждать их нельзя, заставка провисела бы до самого предела.
-  const images = Array.from(document.images).filter((img) => img.loading !== 'lazy');
+  const images = Array.from(document.querySelectorAll<HTMLImageElement>('header img, #top img'));
   const hero = document.querySelector<HTMLImageElement>('.hero-settle');
 
   const total = images.length + 1;
@@ -90,8 +86,7 @@ onMounted(() => {
   track.style.animation = 'none';
 
   const step = (now: number) => {
-    const timeUp = now > HERO_WAIT_MS || (heroReady && now > PAGE_WAIT_MS);
-    const ready = timeUp || (heroReady && done >= total);
+    const ready = now > HERO_WAIT_MS || (heroReady && done >= total);
     // Цель чуть дальше конца: полоса приходит к нему на ходу, а не ползёт последние проценты.
     const goal = ready
       ? 1.08
@@ -111,6 +106,7 @@ onMounted(() => {
     document.documentElement.classList.add('loader-done');
     visible.value = false;
     unblock();
+    for (const img of document.querySelectorAll<HTMLImageElement>('main img[loading="lazy"]')) img.loading = 'eager';
   };
   frame = requestAnimationFrame(step);
 });
@@ -156,7 +152,7 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       />
 
-      <div class="loader-text relative flex flex-col items-center text-center">
+      <div class="loader-text font-[Loader,Manrope,sans-serif] relative flex flex-col items-center text-center">
         <span
           class="text-7xl font-extrabold uppercase leading-none text-white sm:text-8xl md:text-9xl"
           style="

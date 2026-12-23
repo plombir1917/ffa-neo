@@ -54,10 +54,10 @@ function onKeydown(event: KeyboardEvent) {
           <NuxtImg
             :src="program.photo.src"
             :alt="program.photo.alt"
-            sizes="xs:130vw sm:100vw lg:62vw hd:60vw"
+            sizes="xs:95vw sm:100vw lg:62vw hd:60vw"
             format="webp"
             quality="82"
-            loading="eager"
+            loading="lazy"
             fetchpriority="low"
             class="absolute inset-0 h-full w-full object-cover transition-[scale,opacity] duration-700 ease-[var(--ease-quint)]"
             :class="[program.focal, activeIndex === i ? '' : 'opacity-55 group-hover:scale-[1.03] group-hover:opacity-80']"

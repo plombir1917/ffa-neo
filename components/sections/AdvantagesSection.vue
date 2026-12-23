@@ -25,10 +25,10 @@ import { photos } from '~/data/photos'
       <NuxtImg
         :src="photos.coachBoard.src"
         :alt="photos.coachBoard.alt"
-        sizes="xs:110vw sm:100vw lg:50vw hd:45vw"
+        sizes="xs:95vw sm:100vw lg:50vw hd:45vw"
         format="webp"
         quality="82"
-        loading="eager"
+        loading="lazy"
         fetchpriority="low"
         class="block aspect-[5/4] w-full object-cover object-[50%_35%] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
       />

@@ -26,7 +26,7 @@ import { photos } from '~/data/photos'
               sizes="xs:95vw lg:40vw hd:36vw"
               format="webp"
               quality="82"
-              loading="eager"
+              loading="lazy"
               fetchpriority="low"
               class="block w-full object-cover object-[50%_20%]"
               :class="coach.lead ? 'aspect-[4/5]' : 'aspect-[3/4]'"
@@ -44,7 +44,7 @@ import { photos } from '~/data/photos'
               <path d="M430 400 830 0h190L620 400Z" fill="var(--color-neo-600)" />
               <path d="M690 400 1090 0h50L740 400Z" fill="var(--color-neo-500)" />
             </svg>
-            <img src="/images/logo-mark.webp" alt="" class="relative w-3/5" loading="eager" fetchpriority="low">
+            <img src="/images/logo-mark.webp" alt="" class="relative w-3/5" loading="lazy" fetchpriority="low">
           </div>
 
           <!-- одинаковая высота подписи держит нижний край всех фото на одной линии -->
@@ -54,7 +54,7 @@ import { photos } from '~/data/photos'
               {{ coach.role }}
             </p>
             <p v-if="coach.bio" class="mt-2 max-w-[40ch] leading-relaxed text-ink-soft">{{ coach.bio }}</p>
-            <p v-if="!coach.name" class="mt-1 text-sm text-ink-muted md:text-base">Скоро</p>
+            <p v-if="!coach.name" class="mt-1 text-sm text-ink-soft md:text-base">Скоро</p>
           </div>
         </li>
       </ul>
@@ -65,10 +65,10 @@ import { photos } from '~/data/photos'
       <NuxtImg
         :src="photos.academyDay.src"
         :alt="photos.academyDay.alt"
-        sizes="xs:180vw sm:120vw lg:100vw hd:100vw"
+        sizes="xs:105vw sm:120vw lg:100vw hd:100vw"
         format="webp"
         quality="80"
-        loading="eager"
+        loading="lazy"
         fetchpriority="low"
         class="drift block aspect-[5/4] w-full object-cover object-[50%_62%] sm:aspect-[2/1] lg:aspect-[21/9] lg:max-h-[78dvh] lg:[@media(min-aspect-ratio:11/5)]:object-[50%_42%]"
       />

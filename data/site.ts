@@ -73,7 +73,7 @@ export const locations: Location[] = [
   },
   {
     id: 'internacionalnaya',
-    name: 'Площадка на\u00A0Интернациональной', // TODO: уточнить официальное название площадки
+    name: 'Площадка на\u00A0Интернациональной',
     address: 'ул. Интернациональная, 5',
     note: 'Ближе к центру города.',
     mapLink: 'https://yandex.ru/maps/?text=Липецк, улица Интернациональная, 5',

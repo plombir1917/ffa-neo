@@ -7,6 +7,24 @@
 @source '../../layouts';
 @source '../../pages';
 
+/*
+ * Шрифт надписи на заставке: Manrope, только её буквы (по 2–3 КБ), зашит в стили. Отдельный файл
+ * приходил уже после первого кадра, и надпись прыгала. Меняется текст заставки — собрать заново:
+ * pyftsubset Manrope.woff --text="…" --flavor=woff
+ */
+@font-face {
+  font-family: 'Loader';
+  font-weight: 800;
+  font-display: block;
+  src: url('../fonts/loader-800.woff?inline') format('woff');
+}
+@font-face {
+  font-family: 'Loader';
+  font-weight: 700;
+  font-display: block;
+  src: url('../fonts/loader-700.woff?inline') format('woff');
+}
+
 /* ============================================================
    ТОКЕНЫ БРЕНДА «НЕО»
    Палитра снята с логотипа-щита и рекламного баннера академии.

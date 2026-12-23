@@ -33,10 +33,10 @@ const principles = [
               <NuxtImg
                 :src="photos.coachTalk.src"
                 :alt="photos.coachTalk.alt"
-                sizes="xs:110vw sm:100vw lg:60vw hd:55vw"
+                sizes="xs:95vw sm:100vw lg:60vw hd:55vw"
                 format="webp"
                 quality="82"
-                loading="eager"
+                loading="lazy"
                 fetchpriority="low"
                 class="block aspect-[4/5] w-full object-cover object-[50%_30%] sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:[@media(min-aspect-ratio:11/5)]:object-[50%_12%]"
               />

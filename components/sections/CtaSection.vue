@@ -12,10 +12,10 @@ import { photos } from '~/data/photos'
     <NuxtImg
       :src="photos.cupCelebration.src"
       alt=""
-      sizes="xs:200vw sm:140vw lg:100vw hd:100vw"
+      sizes="xs:95vw sm:140vw lg:100vw hd:100vw"
       format="webp"
       quality="75"
-      loading="eager"
+      loading="lazy"
       fetchpriority="low"
       class="drift absolute inset-0 size-full object-cover object-[60%_30%] opacity-70 mix-blend-multiply grayscale"
       aria-hidden="true"

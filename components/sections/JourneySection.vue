@@ -17,12 +17,17 @@ const nodes = [
   { x: 953, y: 60 },
 ]
 
-function update() {
+/** Куда мяч должен прийти при текущей прокрутке. */
+function target() {
   const el = track.value
-  if (!el) return
+  if (!el) return progress.value
   const vh = window.innerHeight
   const top = el.getBoundingClientRect().top
-  progress.value = Math.min(1, Math.max(0, (vh * 0.82 - top) / (vh * 0.62)))
+  return Math.min(1, Math.max(0, (vh * 0.82 - top) / (vh * 0.62)))
+}
+
+function draw(value: number) {
+  progress.value = value
   const line = path.value
   if (line) {
     const point = line.getPointAtLength(line.getTotalLength() * progress.value)
@@ -34,10 +39,28 @@ function update() {
 onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   let frame = 0
-  const onScroll = () => {
-    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update() })
+  let last = 0
+  // Мяч не прибит к прокрутке, а догоняет её: щелчок колеса мыши не дёргает линию
+  const tick = (now: number) => {
+    const goal = target()
+    const gap = goal - progress.value
+    const dt = Math.min(now - last, 50)
+    last = now
+    if (Math.abs(gap) < 0.0005) {
+      draw(goal)
+      frame = 0
+      return
+    }
+    draw(progress.value + gap * (1 - Math.exp(-dt / 160)))
+    frame = requestAnimationFrame(tick)
   }
-  update()
+  const onScroll = () => {
+    if (frame) return
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+  draw(target())
+  onBeforeUnmount(() => cancelAnimationFrame(frame))
   useEventListener(window, 'scroll', onScroll, { passive: true })
   useEventListener(window, 'resize', onScroll, { passive: true })
 })
@@ -113,7 +136,7 @@ onMounted(() => {
         />
 
         <ol class="grid gap-y-8 lg:mt-8 lg:grid-cols-4">
-          <li v-for="item in journey" :key="item.step" class="relative pl-10 lg:pl-0 lg:pr-10">
+          <li v-for="(item, i) in journey" :key="item.step" v-reveal="i * 80" class="relative pl-10 lg:pl-0 lg:pr-10">
             <span
               class="absolute left-0 top-2 size-[15px] rounded-full border-[2.5px] border-white bg-neo-800 lg:hidden"
               aria-hidden="true"

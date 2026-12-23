@@ -25,7 +25,7 @@ const buttonId = computed(() => `faq-button-${props.index}`)
         <span class="relative size-5 shrink-0" :class="open ? 'text-neo-600' : 'text-ink-muted'" aria-hidden="true">
           <span class="absolute left-0 top-1/2 h-0.5 w-full -translate-y-1/2 bg-current" />
           <span
-            class="absolute left-0 top-1/2 h-0.5 w-full -translate-y-1/2 bg-current transition-transform duration-300 ease-[var(--ease-quint)]"
+            class="absolute left-0 top-1/2 h-0.5 w-full -translate-y-1/2 bg-current transition-transform duration-500 ease-[var(--ease-quint)]"
             :class="!open && 'rotate-90'"
           />
         </span>
@@ -36,7 +36,7 @@ const buttonId = computed(() => `faq-button-${props.index}`)
       :id="panelId"
       role="region"
       :aria-labelledby="buttonId"
-      class="grid transition-all duration-400 ease-[var(--ease-quint)]"
+      class="grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-quint)]"
       :class="open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
     >
       <div class="overflow-hidden">

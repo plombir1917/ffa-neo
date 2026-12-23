@@ -12,7 +12,7 @@ const facts = [
 <template>
   <section
     id="top"
-    class="on-dark relative flex flex-col lg:min-h-dvh overflow-hidden bg-neo-950"
+    class="on-dark relative flex flex-col [--extra:clamp(0px,100svh-43rem,14rem)] sm:[--extra:clamp(0px,100svh-57rem,22rem)] lg:min-h-dvh overflow-hidden bg-neo-950"
   >
     <!--
       Фото уже сделано под текст слева: тёмная зона на левом крае встроена в саму
@@ -34,7 +34,7 @@ const facts = [
       format="webp"
       preload
       fetchpriority="high"
-      class="hero-settle absolute inset-x-0 top-0 h-[27rem] w-full object-cover object-[76%_center] sm:h-[34rem] lg:h-full lg:object-[70%_center] lg:[@media(min-aspect-ratio:11/5)]:object-[70%_22%]"
+      class="hero-settle absolute inset-x-0 top-0 origin-bottom lg:origin-center h-[calc(27rem+var(--extra))] w-full object-cover object-[76%_center] sm:h-[calc(34rem+var(--extra))] lg:h-full lg:object-[70%_center] lg:[@media(min-aspect-ratio:11/5)]:object-[70%_22%]"
       aria-hidden="true"
     />
     <div
@@ -44,10 +44,12 @@ const facts = [
 
     <!--
       Телефон: кадр стоит сверху, лицо и мяч открыты, текст начинается ниже по тёмному.
+      На высоком экране кадр растёт на --extra, чтобы первый экран вместе с бегущей строкой
+      заполнял его целиком и снизу не оставалась пустая полоса.
       Десктоп: низ кадра уходит в тень, чтобы строка с фактами читалась поверх газона.
     -->
     <div
-      class="pointer-events-none absolute inset-x-0 top-0 h-[27.1rem] bg-gradient-to-t from-neo-950 from-[4%] via-neo-950/75 via-[38%] to-neo-950/10 to-[72%] sm:h-[34.1rem] lg:hidden"
+      class="pointer-events-none absolute inset-x-0 top-0 h-[calc(27.1rem+var(--extra))] bg-gradient-to-t from-neo-950 from-[4%] via-neo-950/75 via-[38%] to-neo-950/10 to-[72%] sm:h-[calc(34.1rem+var(--extra))] lg:hidden"
       aria-hidden="true"
     />
     <div
@@ -55,21 +57,21 @@ const facts = [
       aria-hidden="true"
     />
 
-    <div class="container-neo relative flex flex-1 flex-col pb-9 pt-[12.75rem] sm:pt-[19rem] lg:justify-center lg:pb-8 lg:pt-24">
+    <div class="container-neo relative flex flex-1 flex-col pb-9 pt-[calc(12.75rem+var(--extra))] sm:pt-[calc(19rem+var(--extra))] lg:justify-center lg:pb-8 lg:pt-24">
       <!-- без v-reveal: на низком экране кнопка попадала под порог появления и пряталась до прокрутки -->
       <h1
         class="text-[min(11.3vw,4.25rem)] leading-[1.02] lg:text-[clamp(3rem,min(5.8vw,10.4dvh),6.75rem)]"
       >
         <!-- строки разбиты вручную: на каждой своё слово, ничего не висит -->
-        <span class="block">Футбол,</span>
-        <span class="block">с&nbsp;которого</span>
-        <span class="block">начинается</span>
-        <span class="block text-neo-300">будущее</span>
+        <span class="hero-line"><span>Футбол,</span></span>
+        <span class="hero-line"><span>с&nbsp;которого</span></span>
+        <span class="hero-line"><span>начинается</span></span>
+        <span class="hero-line text-neo-300"><span>будущее</span></span>
       </h1>
 
-      <p class="mt-5 text-lg font-semibold text-white lg:mt-6 lg:text-xl">Первое занятие бесплатное</p>
+      <p class="hero-in mt-5 text-lg font-semibold text-white lg:mt-6 lg:text-xl">Первое занятие бесплатное</p>
 
-      <div class="mt-6 flex flex-wrap gap-3 lg:mt-7">
+      <div class="hero-in mt-6 flex flex-wrap [--step:1] gap-3 lg:mt-7">
         <BaseButton href="#zapis" variant="light" size="lg" class="max-sm:w-full">Записаться на занятие</BaseButton>
         <!-- на телефоне звонок уже есть в шапке -->
         <BaseButton :href="site.phone.href" variant="ghost" size="lg" class="max-sm:hidden">
@@ -79,7 +81,7 @@ const facts = [
     </div>
 
     <div class="container-neo relative">
-      <ul class="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/20 py-5 text-sm font-medium text-white/80 lg:grid-cols-4 lg:py-6 lg:text-[0.9375rem]">
+      <ul class="hero-in grid grid-cols-2 [--step:2] gap-x-6 gap-y-3 border-t border-white/20 py-5 text-sm font-medium text-white/80 lg:grid-cols-4 lg:py-6 lg:text-[0.9375rem]">
         <li v-for="fact in facts" :key="fact">{{ fact }}</li>
       </ul>
     </div>

@@ -30,7 +30,7 @@ export default defineNuxtPlugin((nuxtApp) => {
             observed.delete(el)
           }
         },
-        { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+        { rootMargin: '0px 0px -7% 0px', threshold: 0.08 },
       )
 
       observer.observe(el)
@@ -58,7 +58,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           observer.disconnect()
           observed.delete(el)
         },
-        { rootMargin: '0px 0px -12% 0px' },
+        { rootMargin: '0px 0px -7% 0px' },
       )
 
       observer.observe(el)

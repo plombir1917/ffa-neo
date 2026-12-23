@@ -25,20 +25,24 @@ const principles = [
   >
     <!-- Фото от края экрана; на десктопе занимает всю высоту блока -->
     <div class="lg:relative">
-      <!-- фиолетовая грань вдоль среза, видна только на десктопе -->
-      <div class="lg:cut-right lg:absolute lg:inset-0 lg:bg-neo-500 lg:[--cut:17dvh]">
-      <div v-photo class="overflow-hidden lg:cut-right lg:h-full lg:w-[calc(100%-1.75rem)]">
-        <NuxtImg
-          :src="photos.coachTalk.src"
-          :alt="photos.coachTalk.alt"
-          sizes="xs:110vw sm:100vw lg:60vw hd:55vw"
-          format="webp"
-          quality="82"
-          loading="eager"
-          fetchpriority="low"
-          class="block aspect-[4/5] w-full object-cover object-[50%_30%] sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:[@media(min-aspect-ratio:11/5)]:object-[50%_12%]"
-        />
-      </div>
+      <!-- шторка снаружи: фиолетовая грань вдоль среза (видна на десктопе) открывается вместе с фото -->
+      <div v-photo class="overflow-hidden lg:absolute lg:inset-0">
+        <div class="lg:h-full">
+          <div class="lg:cut-right lg:h-full lg:bg-neo-500 lg:[--cut:17dvh]">
+            <div class="overflow-hidden lg:cut-right lg:h-full lg:w-[calc(100%-1.75rem)]">
+              <NuxtImg
+                :src="photos.coachTalk.src"
+                :alt="photos.coachTalk.alt"
+                sizes="xs:110vw sm:100vw lg:60vw hd:55vw"
+                format="webp"
+                quality="82"
+                loading="eager"
+                fetchpriority="low"
+                class="block aspect-[4/5] w-full object-cover object-[50%_30%] sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:[@media(min-aspect-ratio:11/5)]:object-[50%_12%]"
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

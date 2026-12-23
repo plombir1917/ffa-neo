@@ -11,8 +11,8 @@
  * / и /privacy внутри SPA и не всплывает повторно, пока не будет настоящей
  * перезагрузки страницы.
  */
-/** Полоса не едет быстрее: даже из кеша заставка видна около секунды, а не мелькает. */
-const FULL_SWEEP_MS = 1_100;
+/** Упругость полосы: она догоняет загрузку плавно, без рывков. Меньше — мягче и дольше. */
+const SPRING = 5;
 
 /** Столько от открытия страницы ждём нижние секции; дальше они догружаются уже без заставки. */
 const PAGE_WAIT_MS = 4_000;
@@ -35,13 +35,19 @@ const background = import.meta.server
 // заставку некому скрыть, а так сайт всё равно останется доступен.
 useHead({
   noscript: [
-    { innerHTML: '<style>.site-loader{display:none!important}</style>' },
+    { innerHTML: '<style>.site-loader{display:none!important}.hero-line>span,.hero-in{animation:none!important}</style>' },
   ],
 });
 
 const visible = ref(true);
 const bar = ref<HTMLElement | null>(null);
 let frame = 0;
+
+const block = (event: Event) => event.preventDefault();
+function unblock() {
+  window.removeEventListener('wheel', block);
+  window.removeEventListener('touchmove', block);
+}
 
 /** Картинка скачана (или сломалась: одна битая не повод держать заставку). */
 const loaded = (img: HTMLImageElement) =>
@@ -56,9 +62,10 @@ onMounted(() => {
   const track = bar.value;
   if (!track) return;
 
-  // Тело не должно скроллиться под заставкой — иначе после её исчезновения
-  // страница окажется не в том месте, если за эти секунды случайно свайпнули.
-  document.body.style.overflow = 'hidden';
+  // Страница не должна уехать под заставкой от случайного свайпа. Именно события, а не
+  // overflow: hidden — с ним полоса прокрутки пропадала, и страница потом дёргалась вбок.
+  window.addEventListener('wheel', block, { passive: false });
+  window.addEventListener('touchmove', block, { passive: false });
 
   // Ленивые картинки браузер не начнёт качать, пока до них не долистают:
   // ждать их нельзя, заставка провисела бы до самого предела.
@@ -78,18 +85,22 @@ onMounted(() => {
 
   // Подхватываем полосу там, куда её довела CSS-анимация.
   let shown = Number(getComputedStyle(track).getPropertyValue('--progress')) || 0;
+  let speed = 0;
   let last = performance.now();
   track.style.animation = 'none';
 
   const step = (now: number) => {
     const timeUp = now > HERO_WAIT_MS || (heroReady && now > PAGE_WAIT_MS);
     const ready = timeUp || (heroReady && done >= total);
+    // Цель чуть дальше конца: полоса приходит к нему на ходу, а не ползёт последние проценты.
     const goal = ready
-      ? 1
+      ? 1.08
       : Math.min(0.95, SCRIPT_SHARE + (1 - SCRIPT_SHARE) * (done / total));
 
-    shown = Math.max(shown, Math.min(goal, shown + (now - last) / FULL_SWEEP_MS));
+    const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
+    speed += (SPRING * SPRING * (goal - shown) - 2 * SPRING * speed) * dt;
+    shown = Math.min(1, shown + Math.max(speed, 0) * dt);
     track.style.setProperty('--progress', String(shown));
 
     if (shown < 1) {
@@ -99,43 +110,39 @@ onMounted(() => {
     // По этому классу первый экран начинает своё движение (.hero-settle).
     document.documentElement.classList.add('loader-done');
     visible.value = false;
-    document.body.style.overflow = '';
+    unblock();
   };
   frame = requestAnimationFrame(step);
 });
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame);
-  document.body.style.overflow = '';
+  unblock();
 });
 </script>
 
 <template>
-  <Transition
-    enter-active-class="transition-opacity duration-300"
-    leave-active-class="transition-opacity duration-500"
-    leave-to-class="opacity-0"
-  >
+  <!-- Уход: сначала гаснет надпись, потом заставка уезжает вверх косой шторкой (main.css) -->
+  <Transition name="curtain" :duration="1300">
     <div
       v-if="visible"
-      class="site-loader on-dark fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#05000f] px-6"
+      class="site-loader on-dark fixed inset-0 z-[100] flex items-center justify-center bg-[#05000f] px-6"
       role="status"
     >
       <span class="sr-only">Загружаем сайт «НЕО»</span>
 
       <!--
-        Картинка горизонтальная (2:1) — на портретных экранах object-cover пришлось бы
-        растянуть её по высоте и обрезать почти всю ширину, оставив нечитаемый обрывок
-        поля. На мобильных вписываем целиком (object-contain), пустые поля сверху/снизу
-        сливаются с фоном контейнера, который уже почти того же тёмного оттенка.
+        Картинка горизонтальная (2:1). На телефоне поворачиваем поле вертикально: вписанное
+        поперёк, оно становилось узкой полосой, и линии проходили прямо по надписи.
       -->
-      <img
-        :src="background"
-        alt=""
-        decoding="sync"
-        class="absolute inset-0 h-full w-full object-contain sm:object-cover"
-        aria-hidden="true"
-      >
+      <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img
+          :src="background"
+          alt=""
+          decoding="sync"
+          class="absolute left-1/2 top-1/2 h-auto w-[max(96dvh,215vw)] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 sm:left-0 sm:top-0 sm:h-full sm:w-full sm:translate-none sm:rotate-0 sm:object-cover"
+        >
+      </div>
 
       <!--
         Тёмная плашка поверх фото: без неё яркие неоновые линии поля спорят с текстом
@@ -149,7 +156,7 @@ onBeforeUnmount(() => {
         aria-hidden="true"
       />
 
-      <div class="relative flex flex-col items-center text-center">
+      <div class="loader-text relative flex flex-col items-center text-center">
         <span
           class="text-7xl font-extrabold uppercase leading-none text-white sm:text-8xl md:text-9xl"
           style="
@@ -181,7 +188,7 @@ onBeforeUnmount(() => {
         </span>
 
         <span
-          class="mt-6 max-w-[90vw] text-base font-bold uppercase tracking-[0.24em] text-white sm:text-xl md:text-2xl"
+          class="mt-6 max-w-[90vw] text-sm font-bold uppercase tracking-[0.2em] sm:tracking-[0.24em] text-white sm:text-xl md:text-2xl"
           style="
             text-shadow:
               0 0.08em 0 rgba(0, 0, 0, 0.45),

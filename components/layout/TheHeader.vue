@@ -48,7 +48,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
   <header
     class="on-dark fixed inset-x-0 top-0 z-50"
     :class="[
-      animate && 'transition-all duration-300',
+      animate && 'transition-[background-color,border-color] duration-500',
       solid
         ? 'border-b border-white/10 bg-neo-950'
         : 'border-b border-transparent bg-transparent',
@@ -143,34 +143,38 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
     </div>
 
     <!-- Меню на мобильных -->
-    <div
-      v-if="menuOpen"
-      id="mobile-menu"
-      class="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto bg-neo-950 lg:hidden"
-    >
-      <nav
-        class="container-neo flex flex-col py-2"
-        aria-label="Мобильная навигация"
+    <Transition name="menu">
+      <div
+        v-if="menuOpen"
+        id="mobile-menu"
+        class="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto bg-neo-950 lg:hidden"
       >
-        <a
-          v-for="item in nav"
-          :key="item.href"
-          :href="link(item.href)"
-          class="border-b border-white/12 py-4 font-display text-2xl leading-tight tracking-[-0.01em] text-white"
-          @click="close"
-          >{{ item.label }}</a
+        <nav
+          class="container-neo flex flex-col py-2"
+          aria-label="Мобильная навигация"
         >
+          <a
+            v-for="(item, i) in nav"
+            :key="item.href"
+            :href="link(item.href)"
+            :style="{ '--step': i }"
+            class="menu-item border-b border-white/12 py-4 font-display text-2xl leading-tight tracking-[-0.01em] text-white"
+            @click="close"
+            >{{ item.label }}</a
+          >
 
-        <BaseButton
-          href="#zapis"
-          variant="primary"
-          size="lg"
-          class="my-5"
-          @click="close"
-        >
-          Записаться на занятие
-        </BaseButton>
-      </nav>
-    </div>
+          <BaseButton
+            href="#zapis"
+            variant="primary"
+            size="lg"
+            class="menu-item my-5"
+            :style="{ '--step': nav.length }"
+            @click="close"
+          >
+            Записаться на занятие
+          </BaseButton>
+        </nav>
+      </div>
+    </Transition>
   </header>
 </template>

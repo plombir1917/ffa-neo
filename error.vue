@@ -23,9 +23,9 @@ useSeoMeta({
     class="on-dark flex min-h-dvh items-center justify-center bg-neo-950 px-6 py-24"
   >
     <div class="max-w-lg text-center">
-      <p class="eyebrow text-neo-200">{{ error?.statusCode || 500 }}</p>
+      <p class="text-lg font-semibold text-neo-200">{{ error?.statusCode || 500 }}</p>
 
-      <h1 class="mt-4 text-[clamp(2rem,1.4rem+3vw,3.25rem)]">
+      <h1 class="mt-4 text-[clamp(1.75rem,1.1rem+3vw,3.25rem)]">
         {{ isNotFound ? 'Такой страницы нет' : 'Что-то пошло не так' }}
       </h1>
 

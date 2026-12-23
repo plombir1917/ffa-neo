@@ -20,49 +20,49 @@ const principles = [
 <template>
   <section
     id="about"
-    class="bg-paper-2 py-20 md:py-28"
+    class="on-dark bg-neo-950 lg:grid lg:grid-cols-[53fr_47fr]"
     aria-labelledby="about-title"
   >
-    <div
-      class="container-neo grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16"
-    >
-      <div v-reveal class="order-2 lg:order-1">
-        <PhotoSlot
-          :photo="photos.coachTactics"
-          ratio="4/5"
-          sizes="xs:92vw lg:38vw hd:38vw"
+    <!-- Фото от края экрана; на десктопе стоит на месте, пока рядом идёт текст -->
+    <div class="lg:relative">
+      <!-- фиолетовая грань вдоль среза, видна только на десктопе -->
+      <div class="lg:cut-right lg:sticky lg:top-0 lg:h-dvh lg:bg-neo-500 lg:[--cut:17dvh]">
+      <div v-photo class="overflow-hidden lg:cut-right lg:h-full lg:w-[calc(100%-1.75rem)]">
+        <NuxtImg
+          :src="photos.coachTalk.src"
+          :alt="photos.coachTalk.alt"
+          sizes="xs:110vw sm:100vw lg:60vw hd:55vw"
+          format="webp"
+          quality="82"
+          loading="eager"
+          class="block aspect-[4/5] w-full object-cover object-[50%_30%] sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:[@media(min-aspect-ratio:11/5)]:object-[50%_12%]"
         />
-        <p
-          class="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-ink-muted"
+      </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-16 md:px-10 md:py-24 lg:py-32 lg:pl-8 xl:pl-10 lg:pr-[max(2.5rem,calc((100vw-85rem)/2+2.5rem))]">
+      <h2 id="about-title" v-wipe class="section-title max-md:text-[min(7vw,2.5rem)] lg:text-[clamp(1.5rem,3.3vw,3.25rem)]">
+        Барселонская школа, приспособленная под наш менталитет
+      </h2>
+      <p v-reveal="60" class="section-sub mt-7">
+        Мы не копируем чужую программу дословно. От испанской школы взяли принципы игры, всё
+        остальное собрали под то, как живут и тренируются дети в Липецке.
+      </p>
+
+      <ul class="mt-12 lg:mt-20">
+        <li
+          v-for="item in principles"
+          :key="item.title"
+          v-reveal
+          class="border-t border-white/15 py-8 lg:py-10"
         >
-          Разбор игровой ситуации, группа 6–9 лет
-        </p>
-      </div>
-
-      <div class="order-1 lg:order-2">
-        <SectionHeading
-          title-id="about-title"
-          eyebrow="Методика"
-          title="Барселонская школа, приспособленная под наш менталитет"
-          subtitle="Мы не копируем чужую программу дословно. От испанской школы взяли принципы игры, всё остальное собрали под то, как живут и тренируются дети в Липецке."
-        />
-
-        <ul class="mt-10 border-t border-ink/15">
-          <li
-            v-for="(item, i) in principles"
-            :key="item.title"
-            v-reveal="i * 70"
-            class="border-b border-ink/15 py-6"
-          >
-            <h3 class="text-xl">{{ item.title }}</h3>
-            <p
-              class="mt-2 max-w-[62ch] text-[0.9375rem] leading-relaxed text-ink-soft"
-            >
-              {{ item.text }}
-            </p>
-          </li>
-        </ul>
-      </div>
+          <h3 class="title-d text-neo-200">{{ item.title }}</h3>
+          <p class="mt-3 max-w-[52ch] text-[1.0625rem] leading-relaxed text-white/75">
+            {{ item.text }}
+          </p>
+        </li>
+      </ul>
     </div>
   </section>
 </template>

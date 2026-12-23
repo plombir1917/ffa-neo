@@ -7,43 +7,20 @@
 
 ```bash
 npm install
-cp .env.example .env   # заполнить, если нужны заявки в Telegram
 npm run dev            # http://localhost:3002
 ```
 
 Порт задан в `nuxt.config.ts` (`devServer.port`). Разово переопределяется флагом:
 `npm run dev -- --port 3005`.
 
-Прод-сборка:
+Прод-сборка — статический сайт в `.output/public`:
 
 ```bash
-npm run build
-node .output/server/index.mjs   # или npm run preview
+npm run generate
 ```
 
-Нужен Node 20+ и хостинг с Node (или serverless): форма записи работает через
-серверный маршрут `/api/lead`, на чистой статике он не поднимется.
-
-## Куда падают заявки
-
-`POST /api/lead` → сообщение в Telegram-чат тренеров.
-
-1. Создать бота у [@BotFather](https://t.me/BotFather), забрать токен.
-2. Добавить бота в рабочий чат и написать туда любое сообщение.
-3. Открыть `https://api.telegram.org/bot<ТОКЕН>/getUpdates`, взять `chat.id`.
-4. Положить оба значения в `.env`:
-
-```
-NUXT_TELEGRAM_BOT_TOKEN=123456:AA...
-NUXT_TELEGRAM_CHAT_ID=-1001234567890
-```
-
-Пока переменные пустые, сайт работает как обычно, а заявка пишется в лог сервера
-(строка `[lead] Telegram не настроен…`) — удобно для разработки и демонстрации.
-
-На стороне сервера заявка проверяется повторно: имя, возрастная группа из белого списка,
-11 цифр телефона, обязательное согласие на обработку данных, скрытое поле-ловушка для ботов
-и ограничение в 5 заявок с одного IP за 10 минут.
+Серверной части нет. Вместо формы записи — карточка с контактами (`components/ui/ContactCard.vue`),
+телефон, соцсети и площадки она берёт из `data/site.ts`.
 
 ## Где править контент
 
@@ -116,112 +93,31 @@ NUXT_TELEGRAM_CHAT_ID=-1001234567890
 assets/css/main.css     дизайн-система: токены бренда, компонентные классы, утилиты
 components/layout/      шапка, футер, мобильная панель с CTA
 components/sections/    секции лендинга сверху вниз
-components/ui/          примитивы: кнопка, форма, аккордеон, слот под фото, логотип
-composables/            логика формы записи
+components/ui/          примитивы: кнопка, карточка контактов, аккордеон, логотип
+composables/            общая логика
 data/                   весь контент сайта
 pages/index.vue         сборка секций + SEO-мета и JSON-LD
 pages/privacy.vue       политика обработки персональных данных
 plugins/reveal.ts       директива v-reveal — появление блоков при скролле
-server/api/lead.post.ts приём заявки
-server/utils/telegram.ts отправка в Telegram
 ```
 
 Фирменные материалы (логотип, баннер, скриншот сообщества) — в `docs/brand/`
 и `public/images/logo.jpg`.
 
-## Деплой (CI/CD)
+## Выкладка
 
-Раннер `hub-kz-37` стоит на самом прод-сервере, поэтому деплой — это локальная
-пересборка образа и перезапуск compose, без SSH.
+GitHub Pages через GitHub Actions (`.github/workflows/site.yml`): каждый пуш и PR собирает сайт и проверяет
+типы, пуш в `main` ещё и публикует на `ffa-neo.ru`.
 
-| Что | Когда | Что делает |
-|---|---|---|
-| `.github/workflows/ci.yml` | PR и пуш в `develop` | собирает образ (`npm ci` + `nuxt build`) и гоняет `npm run typecheck` |
-| `.github/workflows/deploy.yml` | пуш в `main`, кнопка Run workflow | `docker compose up -d --build` и ожидание healthcheck |
+1. Settings → Pages: Source — GitHub Actions, Custom domain — `ffa-neo.ru`. Для закрытого репозитория
+   Pages доступны только на платном тарифе GitHub.
+2. DNS: A-записи `@` — 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153;
+   `www` — CNAME на `plombir1917.github.io`. Почтовые записи (MX) не трогать.
+3. Когда выпустится сертификат — включить Enforce HTTPS.
 
-Node на раннере не нужен — и сборка, и проверка типов идут внутри образа.
-
-### Что завести в настройках репозитория
-
-Settings → Secrets and variables → Actions:
-
-| Имя | Тип | Зачем |
-|---|---|---|
-| `NUXT_TELEGRAM_BOT_TOKEN` | secret | токен бота; без него заявки пишутся в лог сервера |
-| `NUXT_TELEGRAM_CHAT_ID` | secret | чат тренеров |
-| `NUXT_PUBLIC_SITE_URL` | variable | домен для canonical/OG/JSON-LD, по умолчанию `https://ffa-neo.ru` |
-| `APP_PORT` | variable | порт на хосте, по умолчанию `3000` |
-| `NUXT_PUBLIC_YANDEX_VERIFICATION` | variable | код подтверждения Яндекс.Вебмастера |
-| `NUXT_PUBLIC_GOOGLE_VERIFICATION` | variable | код подтверждения Google Search Console |
-| `NUXT_PUBLIC_METRIKA_ID` | variable | номер счётчика Яндекс.Метрики |
-
-Три последние можно не задавать: пустое значение означает «не выводить тег и не
-подключать счётчик».
-
-Секреты попадают в `.env` рядом с `docker-compose.yml` на время деплоя и удаляются
-последним шагом. Значения остаются в уже запущенном контейнере, поэтому ручной
-`docker compose up -d` на сервере поднимет сайт без Telegram — перезапускать прод
-правильнее кнопкой Run workflow.
-
-### Локально как в проде
-
-```bash
-cp .env.example .env      # + APP_PORT, если 3000 занят
-docker compose up -d --build
-docker compose logs -f web
-```
-
-Наружу контейнер отдаёт HTTP на `APP_PORT`. TLS и домен вешаются перед ним
-(nginx на хосте) — в compose этого нет.
-
-### Домен и HTTPS
-
-Сайт живёт на `ffa-neo.ru`, сервер — `37.233.81.42`. На нём уже стоит nginx с certbot
-(тем же занят соседний проект), поэтому нужен только vhost.
-
-1. **DNS у регистратора:** записи `A` для `@` и `www` → `37.233.81.42`.
-   Проверка: `dig +short ffa-neo.ru` возвращает этот адрес.
-2. **vhost** — на сервере:
-
-   ```bash
-   sudo cp deploy/nginx/ffa-neo.ru.conf /etc/nginx/sites-available/ffa-neo.ru
-   sudo ln -s /etc/nginx/sites-available/ffa-neo.ru /etc/nginx/sites-enabled/
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-
-3. **Сертификат** (только после того, как DNS начал отвечать):
-
-   ```bash
-   sudo certbot --nginx -d ffa-neo.ru -d www.ffa-neo.ru
-   ```
-
-   Certbot сам допишет блок `listen 443 ssl` и редирект с HTTP, продление — по таймеру.
-4. **Прямой доступ по IP закрыт.** В `docker-compose.yml` порт опубликован как
-   `127.0.0.1:${APP_PORT:-3000}:3000`, то есть контейнер слушает только петлевой
-   интерфейс и доступен единственному клиенту — nginx с того же хоста. Открыть сайт
-   по `http://37.233.81.42:3000` в обход HTTPS больше нельзя.
-
-   Обратная сторона: проверить приложение напрямую с другой машины теперь не выйдет.
-   С самого сервера — `curl -I http://127.0.0.1:3000/`, снаружи — через SSH-туннель
-   `ssh -L 3000:127.0.0.1:3000 <сервер>`.
-5. **Склеить www с основным доменом.** После certbot оба адреса отдают одно и то же,
-   и поисковик считает их разными сайтами. В `/etc/nginx/sites-available/ffa-neo.ru`
-   у блока с `listen 443` оставить только `server_name ffa-neo.ru;` и добавить рядом:
-
-   ```nginx
-   server {
-       listen 443 ssl;
-       server_name www.ffa-neo.ru;
-       ssl_certificate     /etc/letsencrypt/live/ffa-neo.ru/fullchain.pem;
-       ssl_certificate_key /etc/letsencrypt/live/ffa-neo.ru/privkey.pem;
-       return 301 https://ffa-neo.ru$request_uri;
-   }
-   ```
-
-   Затем `sudo nginx -t && sudo systemctl reload nginx`. Canonical в разметке уже
-   указывает на адрес без www, редирект закрывает вопрос окончательно.
-
-`NUXT_PUBLIC_SITE_URL` можно не задавать: значение по умолчанию — уже `https://ffa-neo.ru`.
+Settings → Secrets and variables → Actions → Variables, все необязательные: `NUXT_PUBLIC_SITE_URL`
+(по умолчанию `https://ffa-neo.ru`), `NUXT_PUBLIC_YANDEX_VERIFICATION`, `NUXT_PUBLIC_GOOGLE_VERIFICATION`,
+`NUXT_PUBLIC_METRIKA_ID`.
 
 ## SEO
 
@@ -233,7 +129,7 @@ docker compose logs -f web
 | `utils/schema.ts` | Schema.org одним `@graph`: организация, площадки, страница, блок вопросов |
 | `error.vue` | 404 отдаёт код 404 и `noindex, follow` |
 | `server/routes/sitemap.xml.get.ts` | карта сайта без закрытых от индексации адресов |
-| `public/robots.txt` | закрыт `/api/`, указана карта сайта |
+| `public/robots.txt` | указана карта сайта |
 | `nuxt.config.ts` | иконки, манифест, `theme-color` |
 | `app.vue` | мета-теги подтверждения прав (появляются, только если задать переменную) |
 
@@ -253,13 +149,8 @@ docker compose logs -f web
 3. В обоих указать карту сайта: `https://ffa-neo.ru/sitemap.xml`.
 4. **Яндекс.Бизнес** — для локального бизнеса даёт больше трафика, чем любая правка кода:
    карточка с адресами площадок, телефоном и фото попадает в Карты и в выдачу.
-5. **Метрика**: номер счётчика в `NUXT_PUBLIC_METRIKA_ID`. Цель `lead` уже отправляется
-   из `composables/useLeadForm.ts` после успешной заявки — в интерфейсе Метрики нужно
-   создать цель типа «JavaScript-событие» с идентификатором `lead`.
-
-Вебвизор в `plugins/metrika.client.ts` намеренно выключен: он пишет сессию целиком,
-включая имя ребёнка и телефон в форме. Включать — только вместе с настройкой
-маскирования полей.
+5. **Метрика**: номер счётчика в `NUXT_PUBLIC_METRIKA_ID`. Цели — тип «JavaScript-событие»: `phone` и `vk`
+   (нажатия в карточке контактов). Перед подключением дополнить пункт о cookie в `pages/privacy.vue`.
 
 ### Картинка для соцсетей
 
@@ -268,23 +159,13 @@ docker compose logs -f web
 Проверить, как превью выглядит после замены: [Telegram](https://t.me/WebpageBot),
 [VK](https://vk.com/dev/pages.clearCache), [Facebook](https://developers.facebook.com/tools/debug/).
 
-## Известные мелочи
-
-- При сборке `@nuxt/image` пишет `WARN sharp binaries for linux-x64 cannot be found`.
-  Пакет `sharp` установлен и работает (`node -e "require('sharp')"`), предупреждение
-  относится к трассировке зависимостей Nitro и на оптимизацию картинок не влияет.
-- Картинки в проде режет **вложенный `sharp` 0.32 из `ipx`**, а не `sharp` 0.35 из
-  `package.json`: именно он попадает в `.output`. Бинарник ему кладёт install-скрипт,
-  поэтому в `Dockerfile` после `npm ci --ignore-scripts` стоит `npm rebuild sharp` —
-  без этой строки `/_ipx/...` отдаёт 500, хотя сборка проходит успешно.
-
 ## Проверка перед публикацией
 
 ```bash
 npx nuxi typecheck
-npm run build
+npm run generate
 ```
 
-Вручную: отправить заявку и увидеть её в Telegram; пройти форму с клавиатуры;
+Вручную: нажать телефон и ссылку ВКонтакте в карточке контактов;
 проверить страницу на 360 px и на 1920 px; включить системное «уменьшить движение»
 и убедиться, что анимации отключились.

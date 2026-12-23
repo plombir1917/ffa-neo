@@ -6,7 +6,9 @@ const menuOpen = ref(false);
 const route = useRoute();
 
 /** На внутренних страницах шапка всегда плотная: под ней нет тёмного героя */
-const solid = computed(() => scrolled.value || route.path !== '/');
+const solid = computed(
+  () => scrolled.value || menuOpen.value || route.path !== '/',
+);
 
 /**
  * Анимацию фона включаем через два кадра после монтирования: иначе при перезагрузке
@@ -48,7 +50,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
     :class="[
       animate && 'transition-all duration-300',
       solid
-        ? 'border-b border-white/15 bg-neo-950 shadow-[0_12px_32px_-14px_rgba(0,0,0,0.75)]'
+        ? 'border-b border-white/10 bg-neo-950'
         : 'border-b border-transparent bg-transparent',
     ]"
   >
@@ -95,7 +97,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
       <div class="flex items-center gap-2 lg:hidden">
         <a
           :href="site.phone.href"
-          class="grid h-10 w-10 place-items-center border border-white/25 text-white"
+          class="grid h-11 w-11 place-items-center rounded-btn border border-white/25 text-white"
           aria-label="Позвонить в академию"
         >
           <svg
@@ -116,7 +118,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
 
         <button
           type="button"
-          class="grid h-10 w-10 place-items-center border border-white/25 text-white"
+          class="grid h-11 w-11 place-items-center rounded-btn border border-white/25 text-white"
           :aria-expanded="menuOpen"
           aria-controls="mobile-menu"
           :aria-label="menuOpen ? 'Закрыть меню' : 'Открыть меню'"
@@ -144,7 +146,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
     <div
       v-if="menuOpen"
       id="mobile-menu"
-      class="absolute inset-x-0 top-full border-t border-white/12 bg-neo-950 lg:hidden"
+      class="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto bg-neo-950 lg:hidden"
     >
       <nav
         class="container-neo flex flex-col py-2"
@@ -154,7 +156,7 @@ const link = (href: string) => (route.path === '/' ? href : `/${href}`);
           v-for="item in nav"
           :key="item.href"
           :href="link(item.href)"
-          class="border-b border-white/12 py-4 text-lg font-bold text-white"
+          class="border-b border-white/12 py-4 font-display text-2xl leading-tight tracking-[-0.01em] text-white"
           @click="close"
           >{{ item.label }}</a
         >

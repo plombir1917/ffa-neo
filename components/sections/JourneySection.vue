@@ -1,32 +1,128 @@
 <script setup lang="ts">
 import { journey } from '~/data/journey'
+
+/**
+ * Четыре шага связаны траекторией паса, как на тактической доске: по мере прокрутки
+ * мяч идёт от звонка к воротам. Без JS и при «меньше движения» линия нарисована целиком.
+ */
+const track = ref<HTMLElement | null>(null)
+const path = ref<SVGPathElement | null>(null)
+const progress = ref(1)
+const ball = reactive({ x: 1226, y: 92 })
+
+const nodes = [
+  { x: 14, y: 196 },
+  { x: 327, y: 96 },
+  { x: 640, y: 168 },
+  { x: 953, y: 60 },
+]
+
+function update() {
+  const el = track.value
+  if (!el) return
+  const vh = window.innerHeight
+  const top = el.getBoundingClientRect().top
+  progress.value = Math.min(1, Math.max(0, (vh * 0.82 - top) / (vh * 0.62)))
+  const line = path.value
+  if (line) {
+    const point = line.getPointAtLength(line.getTotalLength() * progress.value)
+    ball.x = point.x
+    ball.y = point.y
+  }
+}
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  let frame = 0
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update() })
+  }
+  update()
+  useEventListener(window, 'scroll', onScroll, { passive: true })
+  useEventListener(window, 'resize', onScroll, { passive: true })
+})
 </script>
 
 <template>
   <section
     id="journey"
-    class="on-dark relative overflow-hidden bg-neo-800 py-20 md:py-28"
+    class="on-dark relative overflow-hidden bg-neo-800 py-20 md:py-32"
     aria-labelledby="journey-title"
   >
-    <PitchPattern class="text-white" :opacity="0.07" />
-
     <div class="container-neo relative">
-      <h2 id="journey-title" v-reveal class="section-title max-w-[14ch]">
+      <h2 id="journey-title" v-wipe class="section-title max-w-[16ch]">
         Как проходит первое занятие
       </h2>
 
-      <ol class="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        <li
-          v-for="(item, i) in journey"
-          :key="item.step"
-          v-reveal="i * 70"
-          class="border-t border-white/25 pt-5"
+      <div ref="track" class="relative mt-12 lg:mt-6">
+        <svg
+          class="hidden w-full overflow-visible lg:block"
+          viewBox="0 0 1240 230"
+          fill="none"
+          aria-hidden="true"
         >
-          <span class="text-sm font-bold tracking-[0.14em] text-neo-200">{{ item.step }}</span>
-          <h3 class="mt-4 text-xl">{{ item.title }}</h3>
-          <p class="mt-3 text-[0.9375rem] leading-relaxed text-white/65">{{ item.text }}</p>
-        </li>
-      </ol>
+          <defs>
+            <mask id="pass-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="230">
+              <path
+                d="M14 196C110 60 220 40 327 96S520 220 640 168S840 0 953 60S1130 160 1226 92"
+                pathLength="1"
+                stroke="#fff"
+                stroke-width="10"
+                stroke-dasharray="1"
+                :stroke-dashoffset="1 - progress"
+              />
+            </mask>
+          </defs>
+          <path
+            d="M14 196C110 60 220 40 327 96S520 220 640 168S840 0 953 60S1130 160 1226 92"
+            stroke="#fff"
+            stroke-opacity=".2"
+            stroke-width="2"
+            stroke-dasharray="2 10"
+            stroke-linecap="round"
+          />
+          <path
+            ref="path"
+            d="M14 196C110 60 220 40 327 96S520 220 640 168S840 0 953 60S1130 160 1226 92"
+            stroke="var(--color-neo-300)"
+            stroke-width="3"
+            stroke-dasharray="10 10"
+            mask="url(#pass-mask)"
+          />
+          <circle
+            v-for="node in nodes"
+            :key="node.x"
+            :cx="node.x"
+            :cy="node.y"
+            r="7"
+            fill="var(--color-neo-800)"
+            stroke="#fff"
+            stroke-width="2.5"
+          />
+          <!-- ворота, куда приходит последний пас -->
+          <path d="M1204 40h36v104h-36" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" />
+          <circle :cx="ball.x" :cy="ball.y" r="11" fill="#fff" />
+        </svg>
+
+        <!-- На телефоне та же линия идёт сверху вниз вдоль шагов -->
+        <span class="absolute bottom-0 left-[7px] top-2 w-px bg-white/20 lg:hidden" aria-hidden="true" />
+        <span
+          class="absolute bottom-0 left-[6px] top-2 w-[3px] origin-top bg-neo-300 lg:hidden"
+          :style="{ transform: `scaleY(${progress})` }"
+          aria-hidden="true"
+        />
+
+        <ol class="grid gap-y-11 lg:mt-8 lg:grid-cols-4">
+          <li v-for="item in journey" :key="item.step" class="relative pl-10 lg:pl-0 lg:pr-10">
+            <span
+              class="absolute left-0 top-2 size-[15px] rounded-full border-[2.5px] border-white bg-neo-800 lg:hidden"
+              aria-hidden="true"
+            />
+            <h3 class="title-d">{{ item.title }}</h3>
+            <p class="mt-3 max-w-[40ch] leading-relaxed text-white/75">{{ item.text }}</p>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 </template>

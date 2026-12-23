@@ -42,4 +42,60 @@ export default defineNuxtPlugin((nuxtApp) => {
       observed.delete(el)
     },
   })
+
+  /** `v-wipe` — заголовок открывается по косой, в наклон букв */
+  nuxtApp.vueApp.directive('wipe', {
+    getSSRProps: () => ({}),
+
+    mounted(el: HTMLElement) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      el.classList.add('wipe')
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
+          el.classList.add('wipe-in')
+          observer.disconnect()
+          observed.delete(el)
+        },
+        { rootMargin: '0px 0px -12% 0px' },
+      )
+
+      observer.observe(el)
+      observed.set(el, observer)
+    },
+
+    unmounted(el: HTMLElement) {
+      observed.get(el)?.disconnect()
+      observed.delete(el)
+    },
+  })
+
+  /** `v-photo` — фото раскрывается шторкой, когда блок доехал до экрана */
+  nuxtApp.vueApp.directive('photo', {
+    getSSRProps: () => ({}),
+
+    mounted(el: HTMLElement) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      el.classList.add('photo-in')
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
+          el.classList.add('is-in')
+          observer.disconnect()
+          observed.delete(el)
+        },
+        { threshold: 0.15 },
+      )
+
+      observer.observe(el)
+      observed.set(el, observer)
+    },
+
+    unmounted(el: HTMLElement) {
+      observed.get(el)?.disconnect()
+      observed.delete(el)
+    },
+  })
 })

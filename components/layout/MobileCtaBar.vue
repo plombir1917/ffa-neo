@@ -2,7 +2,15 @@
 import { site } from '~/data/site'
 
 /** Показываем, только когда первый экран с кнопками уже прокручен */
-const visible = useScrolledPast(700)
+const scrolled = useScrolledPast(700)
+
+/** Над карточкой с контактами панель не нужна: там те же кнопки */
+const atContacts = ref(false)
+onMounted(() => {
+  const card = document.querySelector('#zapis .title-d')
+  if (card) useIntersectionObserver(card.parentElement as HTMLElement, ([entry]) => { atContacts.value = Boolean(entry?.isIntersecting) })
+})
+const visible = computed(() => scrolled.value && !atContacts.value)
 </script>
 
 <template>

@@ -16,6 +16,8 @@ export type Program = {
   focus: { title: string; text: string }[];
   stats: { label: string; value: string }[];
   photo: Photo;
+  /** какая часть снимка важна при обрезке: класс object-position */
+  focal: string;
   /** запасная подсказка, если фото для группы ещё не подобрали */
   photoHint: string;
 };
@@ -42,6 +44,7 @@ export const programs: Program[] = [
     ],
     stats: [], // TODO: длительность, частота, размер группы, стоимость
     photo: photos.teamTrophies,
+    focal: 'object-[50%_32%]',
     photoHint: 'фото: младшая группа на тренировке',
   },
   {
@@ -65,6 +68,7 @@ export const programs: Program[] = [
     ],
     stats: [], // TODO
     photo: photos.kidsSmiling,
+    focal: 'object-[36%_45%] lg:object-[54%_45%]',
     photoHint: 'фото: средняя группа, работа с мячом',
   },
   {
@@ -87,7 +91,8 @@ export const programs: Program[] = [
       },
     ],
     stats: [], // TODO
-    photo: photos.academyDay,
+    photo: photos.cupCelebration,
+    focal: 'object-[52%_40%]',
     photoHint: 'фото: старшая группа перед матчем',
   },
 ];

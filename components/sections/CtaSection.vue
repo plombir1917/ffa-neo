@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
 import { photos } from '~/data/photos'
 
 const points = [
@@ -12,60 +11,44 @@ const points = [
 <template>
   <section
     id="zapis"
-    class="on-dark relative overflow-hidden bg-neo-950 py-20 md:py-28"
+    class="on-dark relative overflow-hidden bg-neo-600 py-20 md:py-32"
     aria-labelledby="cta-title"
   >
-    <!--
-      Фон — живой кадр, а не нарисованное поле: дети с тренером поднимают кубок.
-      Это то, ради чего родитель записывает ребёнка, и последнее, что он видит
-      перед формой. Вуаль гуще слева, где текст, и тоньше справа, где форма
-      стоит своей подложкой.
-    -->
+    <!-- Кубок в фирменном цвете: умножение только затемняет фиолетовый, белый текст остаётся читаемым -->
     <NuxtImg
       :src="photos.cupCelebration.src"
       alt=""
-      sizes="xs:200vw md:100vw"
+      sizes="xs:200vw sm:140vw lg:100vw hd:100vw"
       format="webp"
       quality="75"
-      loading="eager"
-      class="absolute inset-0 h-full w-full object-cover object-[center_35%]"
+      loading="lazy"
+      class="drift absolute inset-0 size-full object-cover object-[60%_30%] opacity-70 mix-blend-multiply grayscale"
       aria-hidden="true"
     />
-    <div
-      class="absolute inset-0 bg-gradient-to-r from-neo-950 via-neo-950/75 to-neo-950/25"
-      aria-hidden="true"
-    />
-    <div class="grain" aria-hidden="true" />
 
-    <div class="container-neo relative grid items-start gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-      <div v-reveal>
-        <h2 id="cta-title" class="max-w-[12ch] text-[clamp(2.125rem,1.3rem+3.4vw,3.5rem)]">
+    <div class="container-neo relative grid items-start gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
+      <div>
+        <h2 id="cta-title" v-wipe class="text-[min(11vw,4.25rem)] leading-[1.02] lg:text-[clamp(3rem,5.4vw,5.125rem)]">
           Первое занятие бесплатное
         </h2>
 
-        <p class="section-sub mt-5">
+        <p class="mt-7 max-w-[40ch] text-lg leading-relaxed text-white/90">
           Приходите и посмотрите изнутри, как всё устроено. Ребёнок тренируется, вы наблюдаете.
         </p>
 
-        <ul class="mt-9 border-t border-white/20">
+        <ul class="mt-9 max-w-[36rem] border-t border-white/25">
           <li
             v-for="point in points"
             :key="point"
-            class="border-b border-white/20 py-4 text-[0.9375rem] leading-relaxed text-white/70"
+            class="border-b border-white/25 py-4 leading-relaxed text-white/90"
           >
             {{ point }}
           </li>
         </ul>
-
-        <p class="mt-8 text-sm text-white/50">Удобнее позвонить?</p>
-        <a
-          :href="site.phone.href"
-          class="mt-1 inline-block text-3xl font-extrabold tracking-[-0.02em] transition-colors hover:text-neo-200"
-        >{{ site.phone.display }}</a>
       </div>
 
-      <div v-reveal="80" class="shadow-[0_40px_90px_-20px_rgb(0_0_0/0.6)]">
-        <LeadForm source="Блок «Первое занятие бесплатное»" />
+      <div v-reveal="80" class="overflow-hidden rounded-card shadow-[0_30px_60px_-24px_rgb(23_10_43/0.6)]">
+        <ContactCard />
       </div>
     </div>
   </section>

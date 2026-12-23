@@ -1,7 +1,7 @@
 /**
  * Фотографии академии. Все пути к снимкам собраны здесь, чтобы менять их в одном месте.
  *
- * Файлы лежат в `public/images/`, ужаты до 1600 px по длинной стороне.
+ * Файлы `photo-*.jpg` собирает `scripts/grade.py`: единая цветокоррекция, до 2400 px.
  * Оригиналы из съёмки сохранены в `docs/photos-original/` и в сборку не попадают.
  *
  * `alt` — не подпись, а описание для тех, кто не видит картинку: озвучивается
@@ -10,28 +10,32 @@
 export type Photo = { src: string; alt: string };
 
 export const photos = {
-  coachTactics: {
-    src: '/images/coach-tactics.png',
-    alt: 'Тренер разбирает игровую ситуацию по тактической доске с группой детей в манеже',
+  coachTalk: {
+    src: '/images/photo-talk-v3.jpg',
+    alt: 'Тренер объясняет упражнение группе детей в форме «НЕО» в манеже',
+  },
+  coachBoard: {
+    src: '/images/photo-board-v3.jpg',
+    alt: 'Тренер с тактической доской разбирает упражнение с детьми в манеже',
   },
   kidsSmiling: {
-    src: '/images/kids-smiling.png',
+    src: '/images/photo-smile-v3.jpg',
     alt: 'Два воспитанника академии в форме «НЕО» смеются на кромке поля',
   },
   teamTrophies: {
-    src: '/images/team-trophies.png',
+    src: '/images/photo-team-v3.jpg',
     alt: 'Команда академии с тренерами, флагом «НЕО», кубками и медалями после турнира',
   },
   academyDay: {
-    src: '/images/academy-day.png',
+    src: '/images/photo-day-v3.jpg',
     alt: 'Тренеры и воспитанники академии на празднике у ворот',
   },
   cupCelebration: {
-    src: '/images/cup-celebration.png',
+    src: '/images/photo-cup-v3.jpg',
     alt: 'Дети и тренер вместе поднимают кубок',
   },
   headCoach: {
-    src: '/images/main-coach.jpg',
+    src: '/images/photo-head-v3.jpg',
     alt: 'Илья Николаевич, главный тренер академии «НЕО», на фоне трибун стадиона',
   },
 } satisfies Record<string, Photo>;

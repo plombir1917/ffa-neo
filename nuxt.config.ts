@@ -91,7 +91,14 @@ export default defineNuxtConfig({
   fonts: {
     defaults: { subsets: ['cyrillic', 'latin'] },
     families: [
-      // одна гарнитура на весь сайт: заголовки 800, текст 400–600
+      // крупные заголовки — Montserrat ExtraBold курсивом и капсом (выбор владельца), остальной текст — Manrope
+      {
+        name: 'Montserrat',
+        provider: 'google',
+        weights: [800],
+        styles: ['italic'],
+        global: true,
+      },
       {
         name: 'Manrope',
         provider: 'google',
@@ -101,21 +108,19 @@ export default defineNuxtConfig({
     ],
   },
 
-  // Кеширование главной включаем только в проде: в dev оно отдавало бы старый HTML
-  // из .nuxt/cache и выглядело бы как «слетевшие стили».
-  $production: {
-    routeRules: {
-      '/': { swr: 3600 },
+  // Без отдельных файлов данных: рядом с privacy.html появлялась бы папка privacy.
+  experimental: { payloadExtraction: false },
+
+  // Сайт статический. privacy.html, а не privacy/index.html: иначе GitHub Pages
+  // уводит /privacy на /privacy/, а канонический адрес — без косой черты.
+  nitro: {
+    prerender: {
+      autoSubfolderIndex: false,
+      routes: ['/', '/privacy', '/sitemap.xml'],
     },
   },
 
-  routeRules: {
-    '/privacy': { prerender: true },
-  },
-
   runtimeConfig: {
-    telegramBotToken: '',
-    telegramChatId: '',
     public: {
       siteUrl: 'https://ffa-neo.ru',
       ogImageVersion,

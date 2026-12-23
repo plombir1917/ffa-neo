@@ -66,5 +66,4 @@ useHead({
   <LocationsSection />
   <FaqSection />
   <CtaSection />
-  <MarqueeStrip />
 </template>

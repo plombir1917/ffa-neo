@@ -38,6 +38,8 @@ useHead({
 });
 
 const visible = ref(true);
+/** Заставка ушла: по этому признаку выходит вопрос про cookie (CookieNotice). */
+const loaderDone = useState('loader-done', () => false);
 const bar = ref<HTMLElement | null>(null);
 let frame = 0;
 
@@ -105,6 +107,7 @@ onMounted(() => {
     // По этому классу первый экран начинает своё движение (.hero-settle).
     document.documentElement.classList.add('loader-done');
     visible.value = false;
+    loaderDone.value = true;
     unblock();
     for (const img of document.querySelectorAll<HTMLImageElement>('main img[loading="lazy"]')) img.loading = 'eager';
   };

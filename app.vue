@@ -24,4 +24,6 @@ useHead({
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+
+  <CookieNotice />
 </template>

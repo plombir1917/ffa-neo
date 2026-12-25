@@ -117,7 +117,7 @@ GitHub Pages через GitHub Actions (`.github/workflows/site.yml`): кажд�
 
 Settings → Secrets and variables → Actions → Variables, все необязательные: `NUXT_PUBLIC_SITE_URL`
 (по умолчанию `https://ffa-neo.ru`), `NUXT_PUBLIC_YANDEX_VERIFICATION`, `NUXT_PUBLIC_GOOGLE_VERIFICATION`,
-`NUXT_PUBLIC_METRIKA_ID`.
+`NUXT_PUBLIC_METRIKA_ID` (по умолчанию счётчик сайта, 115668117).
 
 ## SEO
 
@@ -149,8 +149,9 @@ Settings → Secrets and variables → Actions → Variables, все необя�
 3. В обоих указать карту сайта: `https://ffa-neo.ru/sitemap.xml`.
 4. **Яндекс.Бизнес** — для локального бизнеса даёт больше трафика, чем любая правка кода:
    карточка с адресами площадок, телефоном и фото попадает в Карты и в выдачу.
-5. **Метрика**: номер счётчика в `NUXT_PUBLIC_METRIKA_ID`. Цели — тип «JavaScript-событие»: `phone` и `vk`
-   (нажатия в карточке контактов). Перед подключением дополнить пункт о cookie в `pages/privacy.vue`.
+5. **Метрика**: номер счётчика в `NUXT_PUBLIC_METRIKA_ID`. Цели — тип «JavaScript-событие»: `phone`, `vk`
+   и `map`, считаются по адресу ссылки на всей странице. Счётчик грузится только после согласия
+   (`composables/useMetrika.ts`, `CookieNotice.vue`). Без номера нет ни его, ни плашки, ни пункта в политике.
 
 ### Картинка для соцсетей
 

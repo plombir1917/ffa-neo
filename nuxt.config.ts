@@ -20,6 +20,9 @@ try {
   // но сборка не должна из-за этого падать.
 }
 
+const metrikaId = process.env.NUXT_PUBLIC_METRIKA_ID || '';
+if (metrikaId && !/^\d+$/.test(metrikaId)) throw new Error('NUXT_PUBLIC_METRIKA_ID: нужен номер счётчика, только цифры');
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
   devtools: { enabled: true },

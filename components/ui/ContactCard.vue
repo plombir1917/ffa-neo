@@ -12,11 +12,10 @@ const socials = site.socials.filter((s) => s.url)
     <a
       :href="site.phone.href"
       class="phone-d mt-7 inline-block whitespace-nowrap hover:text-neo-600"
-      @click="reachGoal('phone')"
     >{{ site.phone.display }}</a>
 
     <div class="mt-5 flex flex-col gap-3">
-      <BaseButton :href="site.phone.href" variant="primary" size="lg" class="w-full" @click="reachGoal('phone')">
+      <BaseButton :href="site.phone.href" variant="primary" size="lg" class="w-full">
         Позвонить
       </BaseButton>
       <BaseButton
@@ -28,7 +27,6 @@ const socials = site.socials.filter((s) => s.url)
         variant="outline"
         size="lg"
         class="w-full"
-        @click="reachGoal(social.id)"
       >
         {{ social.id === 'vk' ? 'Написать ВКонтакте' : `Написать в ${social.label}` }}
       </BaseButton>

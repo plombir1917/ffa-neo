@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { locations, nav, site } from '~/data/site';
 
+const { enabled: metrika, open: cookieOpen } = useMetrika();
+
 const year = new Date().getFullYear();
 const socials = computed(() => site.socials.filter((s) => s.url));
 </script>
@@ -122,9 +124,19 @@ const socials = computed(() => site.socials.filter((s) => s.url));
             >
           </li>
         </ul>
-        <NuxtLink to="/privacy" class="-my-1.5 inline-block py-1.5 hover:text-white">
-          Политика обработки персональных данных
-        </NuxtLink>
+        <div class="flex flex-col items-start gap-y-3">
+          <NuxtLink to="/privacy" class="-my-1.5 inline-block py-1.5 hover:text-white">
+            Политика обработки персональных данных
+          </NuxtLink>
+          <button
+            v-if="metrika"
+            type="button"
+            class="-my-1.5 cursor-pointer py-1.5 hover:text-white"
+            @click="cookieOpen = true"
+          >
+            Настройки cookie
+          </button>
+        </div>
       </div>
     </div>
   </footer>
